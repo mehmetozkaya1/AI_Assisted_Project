@@ -1,0 +1,198 @@
+# Project #27: Turning Surviving Mutants into Edge-Case Tests
+
+Course term project for **COM4541 AI-Assisted Software Engineering** (Ankara University).
+Working title: *Turning Surviving Mutants into Edge-Case Tests: Mutation-Guided Unit Test Generation with Large Language Models.*
+
+> **For Claude Code:** talk to the user (Pamuk) in **Turkish**; write code, comments, commit messages and report text in **English**. Before writing any code, read the section "Open decisions" and agree on them with the user first.
+
+---
+
+## 1. The idea in one paragraph
+
+LLMs write readable unit tests that reach high coverage but often miss faults. Mutation testing is a stricter yardstick: it injects small faults (mutants) and checks whether the tests detect ("kill") them. Recent work (MuTAP, MutGen, Meta's ACH, AdverTest) feeds the **surviving mutants** back into the prompt as a code diff and asks the LLM to "kill this mutant". Our twist: before the LLM writes a test, it must state an explicit **edge-case hypothesis**, meaning the input partition or boundary value that makes the original and the mutated program behave differently. The test must then use that input, and its assertion must check the differing behaviour. Mutants the model repeatedly argues are **equivalent** (semantically identical to the original) go to a triage list instead of being counted against the suite.
+
+Example: mutant `day < 1` → `day <= 1` survives because no test uses `day = 1`. A diff-only prompt leaves that step implicit. Our prompt asks for "the boundary value that separates the two" first.
+
+## 2. Research questions
+
+- **RQ1 (Effectiveness):** Does edge-case-guided generation kill more surviving mutants and reach a higher mutation score than (a) a coverage-oriented LLM prompt, (b) a mutation-guided prompt without the edge-case step, and (c) a search-based baseline?
+- **RQ2 (Mutant types):** Which mutation operators and which edge-case categories stay hard to kill, and why? Categories: boundaries, empty/null inputs, negative values, exceptional paths.
+- **RQ3 (Cost and validity):** What does it cost in LLM calls, tokens and time? How many generated tests are valid, non-flaky and have meaningful assertions? How often are mutants classified as equivalent, and how accurate is that classification on a manually checked sample?
+
+## 3. Current status
+
+| Part | Status |
+|---|---|
+| Topic choice (#27) | ✅ done |
+| Literature review (25 verified references, 2011–2026) | ✅ done |
+| Report: Abstract, I. Introduction, II. Related Work, References | ✅ written in the course's IEEE Word template (`IEEE_Term_Project_Report_27.docx`) |
+| Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion | ⏳ placeholders in the template, to be written from our implementation and real results |
+| Implementation | ⏳ not started, which is what we build together now |
+
+Placeholders still open in the report: author name, student ID, e-mail, `[BENCHMARKS]`, `[LANGUAGE]` and `[TOOL]` in the Introduction and in the last row of Table I. The subsection titles of Section III still come from the template's sample project (Pydantic DTO, OPA/Rego) and must be renamed to fit our system.
+
+## 4. Open decisions (confirm with the user before coding)
+
+| Decision | Options | Suggested default (to confirm) |
+|---|---|---|
+| Target language | Python or Java | **Python**: faster to build, simple sandboxing, `pytest` |
+| Mutation tool | Python: `mutmut`, `cosmic-ray`. Java: PIT | **mutmut** (simple, active) or **cosmic-ray** (operator-level control, which helps RQ2) |
+| Benchmarks | HumanEval / MBPP-style function-level tasks; HumanEval-Java and Leetcode-Java (as in MutGen); a few small real open-source modules | Function-level set (e.g. a HumanEval/MBPP subset, 50–150 functions) + 2–3 small real modules |
+| LLM | API model (e.g. Claude, GPT) or local open model (e.g. Llama/Qwen via Ollama) | Whatever the user has access to; keep it behind one interface so models can be swapped |
+| Search-based baseline | Pynguin (Python) / EvoSuite (Java) | **Pynguin** if Python |
+| Budget | LLM calls per mutant, number of iterations | max 3 attempts per mutant, max 4 rounds per function (MutGen converged at ~4) |
+
+Write the chosen options into `config/default.yaml` and update this file.
+
+**Agreed (2026-12-09):** Python 3.10 + pytest, run on Ubuntu · mutation tool **cosmic-ray** · LLM **`claude-sonnet-5-5` via KIE AI gateway** (`https://api.kie.ai/claude/v1/messages`, Anthropic Messages format, key in `KIE_API_KEY`; temperature not documented, errors may come with HTTP 200, so check the body) · baseline **Pynguin** · budget 3 attempts/mutant, 4 rounds/function. Benchmark set still to be assembled (milestone 7).
+
+## 5. System design
+
+```
+           ┌──────────────┐
+ source ──▶│ 1. Mutate    │  mutation tool → list of mutants (id, operator, location, diff)
+           └──────┬───────┘
+                  ▼
+           ┌──────────────┐
+           │ 2. Run suite │  current tests vs all mutants → killed / surviving / timeout / error
+           └──────┬───────┘
+                  ▼  surviving mutants
+           ┌──────────────────────┐
+           │ 3. Edge-case         │  LLM: "Which input makes original and mutant differ?
+           │    hypothesis (LLM)  │   Which partition/boundary? Or is it equivalent?"
+           └──────┬───────────────┘
+        equivalent? ──yes──▶ 6. Equivalence triage list
+                  │ no
+                  ▼
+           ┌──────────────────────┐
+           │ 4. Test generation   │  LLM writes a pytest test that uses the hypothesised input
+           │    (LLM)             │   and asserts the behaviour that differs
+           └──────┬───────────────┘
+                  ▼
+           ┌──────────────────────┐
+           │ 5. Validate & check  │  must (a) compile/import, (b) PASS on original,
+           │                      │   (c) be stable over 3 reruns, (d) contain an assertion,
+           │                      │   (e) FAIL on the target mutant → killed
+           └──────┬───────────────┘
+        failed? ──▶ repair prompt with error message (bounded attempts) ──▶ back to 4
+                  ▼
+           add test to suite → re-run all mutants → next round (until budget or no survivors)
+```
+
+### Generation configurations (for RQ1)
+
+| ID | Name | What the LLM gets |
+|---|---|---|
+| C0 | `coverage_prompt` | Source code only, "write unit tests with high coverage" |
+| C1 | `mutation_prompt` | Source + surviving mutant diff (MuTAP/MutGen-style), "write a test that kills it" |
+| C2 | `edgecase_prompt` (**ours**) | Source + mutant diff → **edge-case hypothesis step** → test targeting that input |
+| C3 | `edgecase_prompt + triage` (**ours, full**) | C2 + equivalence triage |
+| B1 | `pynguin` | Search-based baseline (no LLM) |
+
+All LLM configurations share the same model, temperature, budget and validation step. Only the prompt strategy differs.
+
+### Structured LLM outputs (parse JSON, never free text)
+
+Edge-case hypothesis step:
+```json
+{
+  "mutant_id": "m_0042",
+  "verdict": "killable | likely_equivalent",
+  "edge_case_category": "boundary | empty | null_none | negative | zero | large | exception | type | other",
+  "distinguishing_input": "is_valid_day(1)",
+  "expected_original": "False",
+  "expected_mutant": "True",
+  "reasoning": "short explanation"
+}
+```
+Test generation step returns only a code block with one pytest function named `test_mutant_<id>_<category>`.
+
+Prompts live as versioned text files in `prompts/` (never inline in code). Log every prompt and response.
+
+## 6. Metrics and experiment protocol
+
+- **Mutation score** = killed / (total − confirmed equivalent). Also report the raw score without excluding equivalent mutants.
+- Killed / surviving counts **per operator** and **per edge-case category** (RQ2).
+- Line and branch coverage (secondary, via `coverage.py`).
+- Test validity: % that import, % passing on the original, % flaky (unstable over 3 reruns), % without assertions.
+- Cost: LLM calls, input/output tokens, wall-clock time, estimated $ for API models.
+- Equivalence triage: on a random sample of `likely_equivalent` mutants, label manually (2 raters if possible) and report precision.
+- **Repeats:** each LLM configuration runs **5 times** with different seeds/temperatures (LLM output is non-deterministic). Report median and spread.
+- **Statistics:** Wilcoxon signed-rank test (paired per subject function) and Vargha–Delaney Â12 effect size. Report every p-value, not only significant ones.
+- Record model name, version/snapshot and run date in every result file (models change over time; this is a threat to validity).
+
+## 7. Proposed repository layout
+
+```
+mutant2edge/
+├── CLAUDE.md                 # this file
+├── README.md                 # how to install and run
+├── pyproject.toml
+├── config/
+│   └── default.yaml          # language, tool, model, budgets, seeds, paths
+├── prompts/
+│   ├── c0_coverage.txt
+│   ├── c1_mutation.txt
+│   ├── c2_hypothesis.txt
+│   ├── c2_generate.txt
+│   └── repair.txt
+├── src/mutant2edge/
+│   ├── mutation/             # wrapper around mutmut/cosmic-ray: generate, run, parse results
+│   ├── llm/                  # one client interface + providers, response cache, token accounting
+│   ├── pipeline/             # hypothesis → generate → validate → repair loop, configurations C0–C3
+│   ├── sandbox/              # run tests in isolated subprocess/container with timeouts
+│   ├── triage/               # equivalence list + sampling for manual labelling
+│   ├── metrics/              # mutation score, coverage, validity, cost
+│   └── experiments/          # runner for configs × subjects × repeats, writes results/
+├── benchmarks/               # subject functions/modules + their original tests
+├── results/                  # raw JSONL logs + aggregated CSVs (gitignored if large)
+├── analysis/                 # notebooks/scripts: tables and figures for Section IV
+└── tests/                    # unit tests for our own pipeline
+```
+
+## 8. Engineering rules
+
+- **Reproducibility first:** every run writes a JSONL log (config hash, model, prompt version, seed, raw response, parsed output, test result). Results must be regenerable from logs.
+- **Cache LLM responses** keyed by (model, prompt version, input hash, seed) so reruns and debugging don't cost money.
+- **Sandbox generated code:** run generated tests in a subprocess (ideally a container) with a timeout, no network, and a temp working dir. Never `exec` LLM output in the main process.
+- **Secrets:** API keys only via environment variables / `.env` (gitignored). Never commit them.
+- **Our own code is tested:** unit tests for parsers, score calculation and the validation step.
+- Small, reviewable commits. Explain each change to the user in Turkish.
+- Don't invent numbers. Results, tables and figures in the report come only from `results/`.
+
+## 9. Milestones
+
+1. [x] Agree on open decisions (§4) → `config/default.yaml`
+2. [ ] Mutation wrapper: generate mutants for one example function, run existing tests, list survivors
+3. [ ] LLM client + cache + token accounting
+4. [ ] C1 (mutation prompt) end-to-end on 1 function → validation step working
+5. [ ] C2 hypothesis + generation; C3 triage
+6. [ ] C0 and Pynguin baseline
+7. [ ] Benchmark set assembled (subjects + original tests)
+8. [ ] Pilot run (small subset, 1 repeat) → fix issues, estimate cost
+9. [ ] Full experiment (all configs × subjects × 5 repeats)
+10. [ ] Analysis scripts → tables/figures for RQ1–RQ3
+11. [ ] Manual labelling of equivalence sample
+12. [ ] Write report Sections III–VI into the IEEE template; fill remaining placeholders
+13. [ ] Replication package (code, prompts, configs, logs) + README
+
+## 10. Report mapping (course IEEE template)
+
+| Template section | What goes there |
+|---|---|
+| III. System Architecture & Methodology | §5 pipeline + figure, prompts (§5), validation rules, configurations C0–C3/B1, benchmarks, tools and model versions, metrics and statistics (§6). Rename 3.1–3.3 subsection titles to fit. |
+| IV. Experimental Results | One subsection per RQ, answer first, then tables/figures from `results/` |
+| V. Discussion & Limitations | Why edge-case hypotheses helped or not; threats: internal (LLM randomness, prompt sensitivity), external (benchmarks, one language, one model), construct (mutation score as proxy, equivalent mutants), conclusion (repeats, statistics), training-data leakage. Keep 5.2 (Academic Integrity / AI-use statement) and fill in how AI tools were used. |
+| VI. Conclusion | Summary, answers to RQ1–RQ3, future work |
+
+## 11. Key related work to build on (from our literature review)
+
+- **MutGen** (Wang et al., TSE 2026, arXiv:2506.02954): closest baseline idea. Feeds live and uncovered mutants iteratively (up to ~4 rounds) and repairs failing tests. Its failure analysis shows that boundary, return-value and void-call mutants stay alive, which is our motivation.
+- **MuTAP** (Dakhel et al., IST 2024): surviving mutants added to the prompt one at a time (Python, MutPy).
+- **ACH** (Harman et al., FSE 2025): Meta's industrial system. Its LLM equivalence detector is a reference point for our triage step.
+- **AdverTest** (Chang et al., ISSTA 2026) and **ADIT** (Lee et al., ICLR 2026): adversarial test agent vs mutant agent.
+- **Blind-spot analysis** (Shi et al., 2026 preprint): LLM tests rarely exercise null, negative and empty inputs. These define our edge-case categories.
+- **Zhao et al.** (ISSTA 2026): when mutation score is a valid proxy for LLM tests. Our setting (code assumed correct, seeded faults) is the one where it is informative.
+- **Tian et al.** (ISSTA 2024): LLMs for equivalent mutant detection.
+
+Full reference list with DOIs: see `references.bib` and the References section of the report.

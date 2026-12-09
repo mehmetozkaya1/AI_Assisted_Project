@@ -1,0 +1,56 @@
+# mutant2edge default configuration
+# Decisions agreed on 2026-12-09 (see CLAUDE.md §4).
+
+project:
+  language: python
+  python_version: "3.10"        # Pynguin requires Python 3.10
+  platform: linux               # Ubuntu
+  test_framework: pytest
+
+mutation:
+  tool: cosmic-ray
+  operators: all                # restrict later if some operators are too noisy
+  timeout_factor: 3.0           # mutant run timeout = baseline test time × factor
+  timeout_min_seconds: 5
+
+llm:
+  provider: kie                 # KIE AI gateway, Anthropic Messages format
+  base_url: https://api.kie.ai
+  endpoint: /claude/v1/messages
+  model: claude-sonnet-5-5      # same model for C0–C3
+  temperature: null             # not documented by KIE; sent only if set
+  max_output_tokens: 2048
+  stream: false
+  api_key_env: KIE_API_KEY      # read from environment / .env, never commit
+  cache_dir: .cache/llm
+
+configurations:                 # generation strategies compared in RQ1
+  - C0_coverage
+  - C1_mutation
+  - C2_edgecase
+  - C3_edgecase_triage
+  - B1_pynguin
+
+budget:
+  max_attempts_per_mutant: 3    # generation + repair attempts
+  max_rounds_per_function: 4    # MutGen converged at ~4 rounds
+  pynguin_search_time_seconds: 60
+
+validation:
+  reruns_for_flakiness: 3
+  test_timeout_seconds: 10
+  require_assertion: true
+
+equivalence:
+  triage_after_votes: 2         # "likely_equivalent" verdicts before a mutant moves to triage
+  manual_sample_size: 50
+
+experiment:
+  repeats: 5
+  seeds: [1, 2, 3, 4, 5]
+
+paths:
+  benchmarks: benchmarks/
+  prompts: prompts/
+  results: results/
+  logs: results/logs/
