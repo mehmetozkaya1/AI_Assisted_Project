@@ -23,7 +23,7 @@ SECRET_HINTS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
 @dataclass
 class RunResult:
     outcome: str # passed | failed | error | no_tests |timeout
-    returnbode: int | None
+    returncode: int | None
     output: str
 
 

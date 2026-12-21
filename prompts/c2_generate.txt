@@ -1,0 +1,31 @@
+You are writing a pytest unit test for a Python module.
+
+Module `$module_name` (file `$module_file`):
+```python
+$source
+```
+
+Existing tests. They pass on the module above, but they do not detect the change shown below:
+```python
+$existing_tests
+```
+
+A mutant of the module was created with this change (unified diff):
+```diff
+$diff
+```
+
+An analysis of the change found this edge case:
+- category: $category
+- distinguishing input: $distinguishing_input
+- original module: $expected_original
+- mutant: $expected_mutant
+- reasoning: $reasoning
+
+Write ONE new pytest test function that calls the code with this distinguishing input and asserts the behaviour of the ORIGINAL module, so that it passes on the original and fails on the mutant. If the analysis looks wrong, use a better input of the same kind.
+
+Rules:
+- Name the function `test_mutant_${mutant_id}_$category`.
+- Import what you need with `from $module_name import ...`.
+- Use plain `assert` statements (or `pytest.raises`). No fixtures, randomness, files or network.
+- Reply with one ```python code block that contains the imports and the test function, and nothing else.

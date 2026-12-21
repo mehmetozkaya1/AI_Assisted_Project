@@ -5,7 +5,7 @@ import pytest
 
 from mutant2edge.mutation.apply import mutated_source
 from mutant2edge.mutation.cosmic_ray_runner import Mutant
-from mutant2edge.pipeline.kill import Subject, kill_mutant_c1
+from mutant2edge.pipeline.kill import Subject, kill_mutant
 from mutant2edge.pipeline.validate import extract_code, static_check, validate_test
 from mutant2edge.sandbox import summarize_failure
 
@@ -84,7 +84,7 @@ def as_answer(code):
 
 def test_c1_repairs_until_killed(subject, tmp_path):
     llm = ScriptedLLM([as_answer(WEAK), as_answer(KILLER)])
-    rec = kill_mutant_c1(M44, subject, llm, reruns=1, prompts_dir=Path("prompts"))
+    rec = kill_mutant(M44, subject, llm, reruns=1, prompts_dir=Path("prompts"))
     assert rec["killed"] and rec["n_attempts"] == 2
     assert [a["stage"] for a in rec["attempts"]] == ["mutant_survives", "killed"]
     assert "does not detect the change" in llm.prompts[1]      # repair prompt explains the problem
@@ -92,5 +92,5 @@ def test_c1_repairs_until_killed(subject, tmp_path):
 
 def test_c1_gives_up_after_budget(subject):
     llm = ScriptedLLM([as_answer(WEAK)] * 3)
-    rec = kill_mutant_c1(M44, subject, llm, max_attempts=3, reruns=1, prompts_dir=Path("prompts"))
+    rec = kill_mutant(M44, subject, llm, max_attempts=3, reruns=1, prompts_dir=Path("prompts"))
     assert not rec["killed"] and rec["n_attempts"] == 3 and rec["final_test"] is None

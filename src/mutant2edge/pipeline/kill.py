@@ -1,7 +1,10 @@
-"""Generate -> validate -> repair loop for one surviving mutant (configuration C1).
+"""Generate -> validate -> repair loop for one surviving mutant, for configurations C1-C3.
 
-C1 = MuTAP/MutGen-style prompt: source + existing tests + mutant diff, "write a test that kills it".
-C2/C3 will add the edge-case hypothesis step in front of the same loop.
+C1  source + existing tests + mutant diff -> "write a test that kills it" (MuTAP/MutGen style)
+C2  same context -> edge-case hypothesis (JSON) -> test that uses the hypothesised input
+C3  C2 + equivalence triage: if the model says `likely_equivalent` in `triage_votes` hypothesis
+    calls, no test is generated and the mutant goes to the triage list for manual checking.
+All three share the same validation, repair prompt and attempt budget.
 """
 from __future__ import annotations
 
@@ -10,8 +13,11 @@ from pathlib import Path
 
 from mutant2edge.mutation.apply import mutated_source
 from mutant2edge.mutation.cosmic_ray_runner import Mutant
+from mutant2edge.pipeline.hypothesis import parse_hypothesis
 from mutant2edge.pipeline.prompts import PROMPTS_DIR, load_prompt
 from mutant2edge.pipeline.validate import extract_code, validate_test
+
+STRATEGIES = ("C1", "C2", "C3")
 
 PROBLEMS = {   # what the repair prompt tells the model, per failed validation stage
     "no_code": "Your answer did not contain a ```python code block.",
@@ -41,33 +47,81 @@ class Subject:
         return cls(path.parent, path.name, path.stem, path.read_text(encoding="utf-8"), tests or "# (none)")
 
 
-def kill_mutant_c1(mutant: Mutant, subject: Subject, client, *, max_attempts: int = 3, reruns: int = 3,
-                   timeout_s: float = 10.0, repeat: int = 0, prompts_dir: Path = PROMPTS_DIR) -> dict:
-    """Try up to `max_attempts` times (1 generation + repairs). Returns one JSON-ready record."""
-    first, repair = load_prompt("c1_mutation", prompts_dir), load_prompt("repair", prompts_dir)
-    mutant_src = mutated_source(subject.source, mutant.operator, mutant.occurrence)
-    task = first.render(module_name=subject.module_name, module_file=subject.module_file, source=subject.source,
-                        existing_tests=subject.existing_tests, diff=mutant.diff, mutant_id=mutant.mutant_id)
-    prompt, template = task, first
-    attempts, final_test = [], None
+def _call_info(resp, version: str) -> dict:
+    return {"prompt_version": version, "cache_key": resp.cache_key, "cached": resp.cached, "input_tokens": resp.input_tokens, "output_tokens": resp.output_tokens, "credits": resp.credits, "latency_s": resp.latency_s, "stop_reason": resp.stop_reason}
 
+
+def hypothesize(values: dict, client, *, triage: bool, triage_votes: int, repeat: int, prompts_dir: Path) -> tuple[dict | None, int, list[dict]]:
+    """Ask for an edge-case hypothesis. Returns (last valid hypothesis, equivalent votes, call log).
+
+    An unparsable answer is asked again. Without triage (C2) the first valid answer is used.
+    With triage (C3) a `likely_equivalent` answer is asked again until `triage_votes` agree.
+    Repeated calls get a `#k` suffix on the prompt version, so they are not served from the cache.
+    """
+    tpl = load_prompt("c2_hypothesis", prompts_dir)
+    prompt = tpl.render(**values)
+    hyp, votes, calls = None, 0, []
+    for k in range(max(2, triage_votes)):
+        version = tpl.version if k == 0 else f"{tpl.version}#{k}"
+        resp = client.complete(prompt, prompt_version=version, repeat=repeat)
+        try:
+            h = parse_hypothesis(resp.text)
+        except ValueError as e:
+            calls.append({**_call_info(resp, version), "error": str(e), "answer": resp.text[:1000]})
+            continue
+        calls.append({**_call_info(resp, version), "hypothesis": h})
+        hyp = h
+        if h["verdict"] == "killable":
+            break
+        votes += 1
+        if not triage or votes >= triage_votes:
+            break
+    return hyp, votes, calls
+
+
+def generate_and_repair(task: str, template, client, subject: Subject, mutant_src: str, *, max_attempts: int, reruns: int, timeout_s: float, repeat: int, prompts_dir: Path) -> tuple[list[dict], str | None]:
+    repair = load_prompt("repair", prompts_dir)
+    prompt, attempts = task, []
     for n in range(1, max_attempts + 1):
         resp = client.complete(prompt, prompt_version=template.version, repeat=repeat)
         code = extract_code(resp.text)
-        v = validate_test(code, subject_dir=subject.dir, module_file=subject.module_file,
-                          mutant_source=mutant_src, reruns=reruns, timeout_s=timeout_s)
-        attempts.append({"attempt": n, "prompt_version": template.version, "cache_key": resp.cache_key,
-                         "cached": resp.cached, "input_tokens": resp.input_tokens,
-                         "output_tokens": resp.output_tokens, "credits": resp.credits,
-                         "latency_s": resp.latency_s, "stop_reason": resp.stop_reason,
-                         "stage": v.stage, "detail": v.detail, "test_code": code})
+        v = validate_test(code, subject_dir=subject.dir, module_file=subject.module_file, mutant_source=mutant_src, reruns=reruns, timeout_s=timeout_s)
+        attempts.append({"attempt": n, **_call_info(resp, template.version), "stage": v.stage, "detail": v.detail, "test_code": code})
         if v.killed:
-            final_test = code
-            break
-        prompt, template = repair.render(task=task, previous_test=code or resp.text, problem=PROBLEMS[v.stage],
-                                         details=v.detail or "-"), repair
+            return attempts, code
+        prompt, template = repair.render(task=task, previous_test=code or resp.text, problem=PROBLEMS[v.stage], details=v.detail or "-"), repair
+    return attempts, None
 
-    return {"strategy": "C1", "mutant_id": mutant.mutant_id, "operator": mutant.operator, "line": mutant.line,
-            "module": mutant.module_path, "repeat": repeat, "model": getattr(client, "model", None),
-            "killed": final_test is not None, "n_attempts": len(attempts), "final_test": final_test,
-            "attempts": attempts}
+
+def kill_mutant(mutant: Mutant, subject: Subject, client, *, strategy: str = "C1", max_attempts: int = 3, reruns: int = 3, timeout_s: float = 10.0, repeat: int = 0, triage_votes: int = 2, prompts_dir: Path = PROMPTS_DIR) -> dict:
+    """Run one strategy on one mutant. Returns one JSON-ready record; `status` is killed | alive | triaged."""
+    if strategy not in STRATEGIES:
+        raise ValueError(f"unknown strategy {strategy!r}")
+    values = dict(module_name=subject.module_name, module_file=subject.module_file, source=subject.source, existing_tests=subject.existing_tests, diff=mutant.diff, mutant_id=mutant.mutant_id)
+    rec = {"strategy": strategy, "mutant_id": mutant.mutant_id, "operator": mutant.operator, "line": mutant.line, "module": mutant.module_path, "repeat": repeat, "model": getattr(client, "model", None), "hypothesis": None, "equivalent_votes": 0, "hypothesis_calls": [], "attempts": [], "final_test": None}
+
+    if strategy == "C1":
+        template = load_prompt("c1_mutation", prompts_dir)
+        task = template.render(**values)
+    else:
+        hyp, votes, calls = hypothesize(values, client, triage=strategy == "C3", triage_votes=triage_votes, repeat=repeat, prompts_dir=prompts_dir)
+        rec.update(hypothesis=hyp, equivalent_votes=votes, hypothesis_calls=calls)
+        if hyp is None:
+            return _finish(rec, "alive")
+        if strategy == "C3" and hyp["verdict"] == "likely_equivalent" and votes >= triage_votes:
+            return _finish(rec, "triaged")
+        template = load_prompt("c2_generate", prompts_dir)
+        task = template.render(**values, category=hyp["edge_case_category"], distinguishing_input=hyp["distinguishing_input"], expected_original=hyp["expected_original"], expected_mutant=hyp["expected_mutant"], reasoning=hyp["reasoning"])
+
+    mutant_src = mutated_source(subject.source, mutant.operator, mutant.occurrence)
+    attempts, final_test = generate_and_repair(task, template, client, subject, mutant_src, max_attempts=max_attempts, reruns=reruns, timeout_s=timeout_s, repeat=repeat, prompts_dir=prompts_dir)
+    rec.update(attempts=attempts, final_test=final_test)
+    return _finish(rec, "killed" if final_test else "alive")
+
+
+def _finish(rec: dict, status: str) -> dict:
+    """Add status and cost totals. Tokens count every call (also cached ones: that is the method's cost);
+    credits_spent counts only what this run actually paid."""
+    calls = rec["hypothesis_calls"] + rec["attempts"]
+    rec.update(status=status, killed=status == "killed", n_attempts=len(rec["attempts"]), llm_calls=len(calls), input_tokens=sum(c["input_tokens"] for c in calls), output_tokens=sum(c["output_tokens"] for c in calls), credits_spent=round(sum(c["credits"] for c in calls), 4))
+    return rec

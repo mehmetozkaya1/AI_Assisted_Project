@@ -1,0 +1,34 @@
+You are writing a pytest unit test for a Python module.
+
+Module `$module_name` (file `$module_file`):
+```python
+$source
+```
+
+Existing tests. They pass on the module above, but they do not detect the change shown below:
+```python
+$existing_tests
+```
+
+A mutant of the module was created with this change (unified diff):
+```diff
+$diff
+```
+
+Do not write the test yet. First analyse the change.
+
+Find one concrete call for which the original module and the mutant behave differently: a different return value, a different exception, or an exception in only one of them. Look for the input partition or boundary value that separates the two versions, for example a value exactly at a comparison boundary, an empty or None input, zero, a negative number, a very large value, or an input that raises an exception.
+If no input can make the two versions behave differently, the mutant is equivalent.
+
+Reply with one ```json code block and nothing else, in this form:
+```json
+{
+  "mutant_id": "$mutant_id",
+  "verdict": "killable | likely_equivalent",
+  "edge_case_category": "boundary | empty | null_none | negative | zero | large | exception | type | other",
+  "distinguishing_input": "a Python call, e.g. my_function(1, 2)",
+  "expected_original": "what the original returns or raises for that call",
+  "expected_mutant": "what the mutant returns or raises for that call",
+  "reasoning": "one or two sentences"
+}
+```
