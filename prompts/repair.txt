@@ -1,0 +1,17 @@
+$task
+
+---
+Your previous answer did not work.
+
+Previous test:
+```python
+$previous_test
+```
+
+Problem: $problem
+Details:
+```
+$details
+```
+
+Fix the test. Reply with one ```python code block only.

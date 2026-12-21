@@ -1,0 +1,96 @@
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from mutant2edge.mutation.apply import mutated_source
+from mutant2edge.mutation.cosmic_ray_runner import Mutant
+from mutant2edge.pipeline.kill import Subject, kill_mutant_c1
+from mutant2edge.pipeline.validate import extract_code, static_check, validate_test
+from mutant2edge.sandbox import summarize_failure
+
+MODULE = Path("benchmarks/toy/calendar_utils.py")
+M44 = Mutant(mutant_id="m_0044", job_id="x", module_path=MODULE.as_posix(), function="is_valid_day",
+             operator="core/ReplaceComparisonOperator_Lt_LtE", line=11, col=11, occurrence=1,
+             status="survived", diff="-    if day < 1:\n+    if day <= 1:\n")
+HEAD = "from calendar_utils import is_valid_day\n\n"
+KILLER = HEAD + "def test_first_day():\n    assert is_valid_day(1, 4) is True\n"
+WEAK = HEAD + "def test_mid():\n    assert is_valid_day(15, 4) is True\n"
+WRONG = HEAD + "def test_wrong():\n    assert is_valid_day(1, 4) is False\n"
+
+
+@pytest.fixture(scope="module")
+def subject():
+    return Subject.from_module(MODULE)
+
+
+def check(code, subject):
+    return validate_test(code, subject_dir=subject.dir, module_file=subject.module_file,
+                         mutant_source=mutated_source(subject.source, M44.operator, M44.occurrence), reruns=2)
+
+
+def test_mutant_source_has_the_change(subject):
+    assert "if day <= 1:" in mutated_source(subject.source, M44.operator, M44.occurrence)
+
+
+def test_extract_code():
+    assert extract_code("text\n```python\nx = 1\n```\nmore") == "x = 1\n"
+    assert extract_code("no code here") is None
+
+
+@pytest.mark.parametrize("code, stage", [
+    (None, "no_code"),
+    ("def test_x(:\n", "syntax"),
+    ("x = 1\n", "no_test"),
+    ("def test_x():\n    print(1)\n", "no_assertion"),
+    ("import pytest\ndef test_x():\n    with pytest.raises(ValueError):\n        int('a')\n", None),
+])
+def test_static_check(code, stage):
+    result = static_check(code)
+    assert (result.stage if result else None) == stage
+
+
+@pytest.mark.parametrize("code, stage", [
+    (KILLER, "killed"),
+    (WEAK, "mutant_survives"),
+    (WRONG, "fails_on_original"),
+    ("from calendar_utilz import is_valid_day\n\ndef test_x():\n    assert is_valid_day(1, 4)\n", "import_error"),
+])
+def test_validate_in_sandbox(code, stage, subject):
+    assert check(code, subject).stage == stage
+
+
+def test_failure_summary_has_no_timings():
+    out = "x.py F\nE   assert False is True\n1 failed in 0.12s"
+    assert summarize_failure(out) == "E   assert False is True"
+
+
+class ScriptedLLM:
+    """Returns prepared answers in order and records the prompts it got."""
+    model = "fake"
+
+    def __init__(self, answers):
+        self.answers, self.prompts = list(answers), []
+
+    def complete(self, prompt, *, prompt_version, repeat=0):
+        self.prompts.append(prompt)
+        return SimpleNamespace(text=self.answers.pop(0), cache_key="k", cached=False, input_tokens=1,
+                               output_tokens=1, credits=0.0, latency_s=0.0, stop_reason="end_turn")
+
+
+def as_answer(code):
+    return f"```python\n{code}```"
+
+
+def test_c1_repairs_until_killed(subject, tmp_path):
+    llm = ScriptedLLM([as_answer(WEAK), as_answer(KILLER)])
+    rec = kill_mutant_c1(M44, subject, llm, reruns=1, prompts_dir=Path("prompts"))
+    assert rec["killed"] and rec["n_attempts"] == 2
+    assert [a["stage"] for a in rec["attempts"]] == ["mutant_survives", "killed"]
+    assert "does not detect the change" in llm.prompts[1]      # repair prompt explains the problem
+
+
+def test_c1_gives_up_after_budget(subject):
+    llm = ScriptedLLM([as_answer(WEAK)] * 3)
+    rec = kill_mutant_c1(M44, subject, llm, max_attempts=3, reruns=1, prompts_dir=Path("prompts"))
+    assert not rec["killed"] and rec["n_attempts"] == 3 and rec["final_test"] is None

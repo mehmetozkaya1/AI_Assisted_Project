@@ -1,0 +1,48 @@
+"""python -m mutant2edge.pipeline MUTANTS.jsonl [--mutant m_0044] [--repeat 0] [--out FILE.jsonl]
+
+Runs C1 on surviving mutants (all of them, or the ones given with --mutant)."""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from mutant2edge.config import load_config
+from mutant2edge.llm import LLMClient
+from mutant2edge.mutation.cosmic_ray_runner import Mutant
+from mutant2edge.pipeline.kill import Subject, kill_mutant_c1
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Generate tests that kill surviving mutants (C1).")
+    ap.add_argument("mutants", type=Path, help="JSONL written by `python -m mutant2edge.mutation --out`")
+    ap.add_argument("--mutant", action="append", help="mutant id; repeat the flag for several")
+    ap.add_argument("--repeat", type=int, default=0, help="experiment repeat index (0-4)")
+    ap.add_argument("--config", default="config/default.yaml")
+    ap.add_argument("--out", type=Path, default=Path("results/runs/c1.jsonl"))
+    args = ap.parse_args()
+
+    cfg = load_config(args.config)
+    client = LLMClient.from_config(cfg, log_path=Path(cfg["paths"]["logs"]) / "llm_calls.jsonl")
+    mutants = [Mutant(**json.loads(l)) for l in args.mutants.read_text(encoding="utf-8").splitlines() if l.strip()]
+    todo = [m for m in mutants if m.status == "survived" and (not args.mutant or m.mutant_id in args.mutant)]
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    for m in todo:
+        rec = kill_mutant_c1(m, Subject.from_module(m.module_path), client, max_attempts=cfg["budget"]["max_attempts_per_mutant"], reruns=cfg["validation"]["reruns_for_flakiness"], timeout_s=cfg["validation"]["test_timeout_seconds"], repeat=args.repeat)
+        rec["time"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        with args.out.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        stages = " -> ".join(a["stage"] for a in rec["attempts"])
+        print(f"{m.mutant_id}  {'KILLED' if rec['killed'] else 'alive '}  attempts: {stages}")
+        if rec["killed"]:
+            print("    " + rec["final_test"].strip().replace("\n", "\n    "))
+
+    s = client.stats
+    print(f"\nLLM: {s.calls} calls (+{s.cached_calls} cached), tokens in {s.input_tokens} / out {s.output_tokens}, "f"{s.credits:.2f} credits")
+    print(f"wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()
