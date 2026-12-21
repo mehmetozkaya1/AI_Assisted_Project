@@ -15,12 +15,9 @@ mutation:
 
 llm:
   provider: kie                 # KIE AI gateway, Anthropic Messages format
-  base_url: https://api.kie.ai
-  endpoint: /claude/v1/messages
+  base_url: https://api.kie.ai/claude   # the SDK appends /v1/messages
   model: claude-sonnet-5-5      # same model for C0–C3
-  temperature: null             # not documented by KIE; sent only if set
   max_output_tokens: 2048
-  stream: false
   api_key_env: KIE_API_KEY      # read from environment / .env, never commit
   cache_dir: .cache/llm
 

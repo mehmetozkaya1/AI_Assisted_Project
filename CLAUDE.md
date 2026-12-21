@@ -44,7 +44,7 @@ Placeholders still open in the report: author name, student ID, e-mail, `[BENCHM
 
 Write the chosen options into `config/default.yaml` and update this file.
 
-**Agreed (2026-12-09):** Python 3.10 + pytest, run on Ubuntu · mutation tool **cosmic-ray** · LLM **`claude-sonnet-5-5` via KIE AI gateway** (`https://api.kie.ai/claude/v1/messages`, Anthropic Messages format, key in `KIE_API_KEY`; temperature not documented, errors may come with HTTP 200, so check the body) · baseline **Pynguin** · budget 3 attempts/mutant, 4 rounds/function. Benchmark set still to be assembled (milestone 7).
+**Agreed (2026-12-09):** Python 3.10 + pytest, run on Ubuntu · mutation tool **cosmic-ray** · LLM **`claude-sonnet-5-5` via KIE AI gateway** (official `anthropic` SDK with `base_url=https://api.kie.ai/claude` and `auth_token` = key from `KIE_API_KEY`; errors come with HTTP 200 as `{"code":..,"msg":..}`, so check the body. Claude Sonnet 5.5 rejects non-default `temperature`, so no temperature is set: the 5 repeats rely on the model's own non-determinism and use the repeat index in the cache key. Adaptive thinking is on by default and its tokens are billed as output.) · baseline **Pynguin** · budget 3 attempts/mutant, 4 rounds/function. Benchmark set still to be assembled (milestone 7).
 
 ## 5. System design
 
