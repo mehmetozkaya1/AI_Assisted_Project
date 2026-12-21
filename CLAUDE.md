@@ -24,12 +24,12 @@ Example: mutant `day < 1` → `day <= 1` survives because no test uses `day = 1`
 | Part | Status |
 |---|---|
 | Topic choice (#27) | ✅ done |
-| Literature review (25 verified references, 2011–2026) | ✅ done |
-| Report: Abstract, I. Introduction, II. Related Work, References | ✅ written in the course's IEEE Word template (`IEEE_Term_Project_Report_27.docx`) |
+| Literature review (32 verified references, 1978–2026; all DOI/arXiv/URL links checked on 2026-12-17) | ✅ done: `literature/refs.json`, `literature/verify_report.json` |
+| Report: Abstract, I. Introduction, II. Related Work (2.1–2.5 + Table I), References | ✅ generated from `template.docx` by `literature/build_report.py` → `IEEE_Term_Project_Report_27.docx` (jury form removed, references have clickable links). Edit text in the script and rebuild, not in Word. |
 | Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion | ⏳ placeholders in the template, to be written from our implementation and real results |
 | Implementation | ⏳ not started, which is what we build together now |
 
-Placeholders still open in the report: author name, student ID, e-mail, `[BENCHMARKS]`, `[LANGUAGE]` and `[TOOL]` in the Introduction and in the last row of Table I. The subsection titles of Section III still come from the template's sample project (Pydantic DTO, OPA/Rego) and must be renamed to fit our system.
+Placeholders still open in the report: author name, student ID, e-mail, `[BENCHMARKS]` (abstract and Table I) and `[RESULTS: ...]` (abstract). Language (Python) and tool (Cosmic Ray) are filled in. Section III–VI subsection titles are already renamed to fit our system (3.1–3.4, 4.1–4.3 per RQ, 5.1, 5.2, 6.1); their bodies are empty.
 
 ## 4. Open decisions (confirm with the user before coding)
 
@@ -195,4 +195,6 @@ mutant2edge/
 - **Zhao et al.** (ISSTA 2026): when mutation score is a valid proxy for LLM tests. Our setting (code assumed correct, seeded faults) is the one where it is informative.
 - **Tian et al.** (ISSTA 2024): LLMs for equivalent mutant detection.
 
-Full reference list with DOIs: see `references.bib` and the References section of the report.
+Also closely related: **LLMutantKiller** (Khalili et al., ISSTA 2026, kills StrykerJS survivors) and **LLM-Pyro** (Chang et al., SAST 2026, Python LLM mutants + LLM equivalence triage; no test generation). Note: ADIT is an ICLR 2026 *workshop* poster, not a main-track paper.
+
+Full reference list with DOIs: see `literature/refs.json` and the References section of the report.

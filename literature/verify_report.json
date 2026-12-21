@@ -1,0 +1,406 @@
+{
+  "generated": "2026-12-17T20:35:38",
+  "summary": {
+    "VERIFIED": 28,
+    "TITLE_MISMATCH": 2,
+    "VERIFIED_WITH_WARNINGS": 1,
+    "NOT_FOUND": 1
+  },
+  "reports": [
+    {
+      "key": "demillo1978",
+      "title": "Hints on test data selection: Help for the practicing programmer",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1109/C-M.1978.218136",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Hints on Test Data Selection: Help for the Practicing Programmer"
+    },
+    {
+      "key": "jia2011",
+      "title": "An analysis and survey of the development of mutation testing",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1109/TSE.2010.62",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "An Analysis and Survey of the Development of Mutation Testing"
+    },
+    {
+      "key": "papadakis2019",
+      "title": "Mutation testing advances: An analysis and survey",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1016/bs.adcom.2018.03.015",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Mutation Testing Advances: An Analysis and Survey"
+    },
+    {
+      "key": "just2014",
+      "title": "Are mutants a valid substitute for real faults in software testing?",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/2635868.2635929",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Are mutants a valid substitute for real faults in software testing?"
+    },
+    {
+      "key": "inozemtseva2014",
+      "title": "Coverage is not strongly correlated with test suite effectiveness",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/2568225.2568271",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Coverage is not strongly correlated with test suite effectiveness"
+    },
+    {
+      "key": "madeyski2014",
+      "title": "Overcoming the equivalent mutant problem: A systematic literature review and a comparative experiment of second order mutation",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1109/TSE.2013.44",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Overcoming the Equivalent Mutant Problem: A Systematic Literature Review and a Comparative Experiment of Second Order Mutation"
+    },
+    {
+      "key": "kushigian2024",
+      "title": "Equivalent mutants in the wild: Identifying and efficiently suppressing equivalent mutants for Java programs",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3650212.3680310",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Equivalent Mutants in the Wild: Identifying and Efficiently Suppressing Equivalent Mutants for Java Programs"
+    },
+    {
+      "key": "myers2011",
+      "title": "The Art of Software Testing",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1002/9781119202486",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "The Art of Software Testing"
+    },
+    {
+      "key": "fraser2011",
+      "title": "EvoSuite: Automatic test suite generation for object-oriented software",
+      "status": "TITLE_MISMATCH",
+      "notes": [
+        "DOI resolves in Crossref",
+        "title similarity 0.21: registry says 'EvoSuite'"
+      ],
+      "doi": "10.1145/2025113.2025179",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "EvoSuite"
+    },
+    {
+      "key": "lukasczyk2022",
+      "title": "Pynguin: Automated unit test generation for Python",
+      "status": "TITLE_MISMATCH",
+      "notes": [
+        "DOI resolves in Crossref",
+        "title similarity 0.25: registry says 'Pynguin'"
+      ],
+      "doi": "10.1145/3510454.3516829",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Pynguin"
+    },
+    {
+      "key": "schafer2024",
+      "title": "An empirical evaluation of using large language models for automated unit test generation",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1109/TSE.2023.3334955",
+      "arxiv_id": "2302.06527",
+      "suggested": {},
+      "matched_title": "An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation"
+    },
+    {
+      "key": "yuan2024",
+      "title": "Evaluating and improving ChatGPT for unit test generation",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3660783",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Evaluating and Improving ChatGPT for Unit Test Generation"
+    },
+    {
+      "key": "alshahwan2024",
+      "title": "Automated unit test improvement using large language models at Meta",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3663529.3663839",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Automated Unit Test Improvement using Large Language Models at Meta"
+    },
+    {
+      "key": "ryan2024",
+      "title": "Code-aware prompting: A study of coverage-guided test generation in regression setting using LLM",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3643769",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Code-Aware Prompting: A Study of Coverage-Guided Test Generation in Regression Setting using LLM"
+    },
+    {
+      "key": "pizzorno2025",
+      "title": "CoverUp: Effective high coverage test generation for Python",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3729398",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "CoverUp: Effective High Coverage Test Generation for Python"
+    },
+    {
+      "key": "yang2024",
+      "title": "On the evaluation of large language models in unit test generation",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3691620.3695529",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "On the Evaluation of Large Language Models in Unit Test Generation"
+    },
+    {
+      "key": "ouedraogo2026",
+      "title": "Prompt engineering in LLMs for automated unit test generation: A large-scale study",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1007/s10664-026-10840-4",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Prompt engineering in LLMs for automated unit test generation: A large-scale study"
+    },
+    {
+      "key": "chu2026",
+      "title": "Large language models for unit test generation: Achievements, challenges, and opportunities",
+      "status": "VERIFIED",
+      "notes": [
+        "arXiv id exists"
+      ],
+      "doi": null,
+      "arxiv_id": "2511.21382",
+      "suggested": {},
+      "matched_title": "Large Language Models for Unit Test Generation: Achievements, Challenges, and Opportunities"
+    },
+    {
+      "key": "leunig2026",
+      "title": "Think harder, not hotter? Temperature and reasoning effort in LLM unit test generation",
+      "status": "VERIFIED",
+      "notes": [
+        "arXiv id exists"
+      ],
+      "doi": null,
+      "arxiv_id": "2612.25263",
+      "suggested": {},
+      "matched_title": "Think harder, not hotter? Temperature and reasoning effort in LLM unit test generation"
+    },
+    {
+      "key": "dakhel2024",
+      "title": "Effective test generation using pre-trained large language models and mutation testing",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1016/j.infsof.2024.107468",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Effective test generation using pre-trained Large Language Models and mutation testing"
+    },
+    {
+      "key": "wang2026mutgen",
+      "title": "Mutation-guided unit test generation with a large language model",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1109/TSE.2026.3682975",
+      "arxiv_id": "2506.02954",
+      "suggested": {},
+      "matched_title": "Mutation-Guided Unit Test Generation With a Large Language Model"
+    },
+    {
+      "key": "harman2025",
+      "title": "Mutation-guided LLM-based test generation at Meta",
+      "status": "VERIFIED_WITH_WARNINGS",
+      "notes": [
+        "DOI resolves in Crossref",
+        "first author 'Christopher Foster' vs registry 'Mark Harman'"
+      ],
+      "doi": "10.1145/3696630.3728544",
+      "arxiv_id": "2501.12862",
+      "suggested": {
+        "pages": "180–191"
+      },
+      "matched_title": "Mutation-Guided LLM-based Test Generation at Meta"
+    },
+    {
+      "key": "chang2026advertest",
+      "title": "Test vs mutant: Adversarial LLM agents for robust unit test generation",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3832122",
+      "arxiv_id": "2602.08146",
+      "suggested": {},
+      "matched_title": "Test vs Mutant: Adversarial LLM Agents for Robust Unit Test Generation"
+    },
+    {
+      "key": "khalili2026",
+      "title": "LLMutantKiller: Using large language models to generate tests that kill mutants",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3832098",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "LLMutantKiller: Using Large Language Models to Generate Tests That Kill Mutants"
+    },
+    {
+      "key": "lee2026adit",
+      "title": "Adversarial iterative unit test generation with large language models",
+      "status": "NOT_FOUND",
+      "notes": [
+        "no record with this title in Crossref/OpenAlex — possibly fabricated or mis-titled"
+      ],
+      "doi": null,
+      "arxiv_id": null,
+      "suggested": {},
+      "url_status": 200
+    },
+    {
+      "key": "bouafif2025",
+      "title": "PRIMG: Efficient LLM-driven test generation using mutant prioritization",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3756681.3756991",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "PRIMG : Efficient LLM-driven Test Generation Using Mutant Prioritization"
+    },
+    {
+      "key": "wang2026llmmut",
+      "title": "A comprehensive study on large language models for mutation testing",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3805038",
+      "arxiv_id": "2406.09843",
+      "suggested": {
+        "volume": "35",
+        "issue": "12",
+        "pages": "1–39"
+      },
+      "matched_title": "A Comprehensive Study on Large Language Models for Mutation Testing"
+    },
+    {
+      "key": "tian2024",
+      "title": "Large language models for equivalent mutant detection: How far are we?",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3650212.3680395",
+      "arxiv_id": "2408.01760",
+      "suggested": {},
+      "matched_title": "Large Language Models for Equivalent Mutant Detection: How Far Are We?"
+    },
+    {
+      "key": "shu2026",
+      "title": "Large language models for multi-lingual equivalent mutant detection: An extended empirical study",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3861064",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "Large Language Models for Multi-Lingual Equivalent Mutant Detection: An Extended Empirical Study"
+    },
+    {
+      "key": "chang2026pyro",
+      "title": "LLM-Pyro: LLM-based mutation testing with equivalence triage for Python",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.5753/sast.2026.31353",
+      "arxiv_id": null,
+      "suggested": {},
+      "matched_title": "LLM-Pyro: LLM-Based Mutation Testing with Equivalence Triage for Python"
+    },
+    {
+      "key": "shi2026",
+      "title": "Beyond coverage and mutation: A blind-spot analysis of LLM-generated unit tests",
+      "status": "VERIFIED",
+      "notes": [
+        "arXiv id exists"
+      ],
+      "doi": null,
+      "arxiv_id": "2610.32548",
+      "suggested": {},
+      "matched_title": "Beyond Coverage and Mutation: A Blind-Spot Analysis of LLM-Generated Unit Tests"
+    },
+    {
+      "key": "zhao2026",
+      "title": "Do coverage and mutation scores of LLM-generated test suites correlate with their effectiveness? (Replicability study)",
+      "status": "VERIFIED",
+      "notes": [
+        "DOI resolves in Crossref"
+      ],
+      "doi": "10.1145/3832093",
+      "arxiv_id": "2607.22880",
+      "suggested": {
+        "pages": "30–53"
+      },
+      "matched_title": "Do Coverage and Mutation Scores of LLM-Generated Test Suites Correlate with Their Effectiveness? (Replicability Study)"
+    }
+  ]
+}

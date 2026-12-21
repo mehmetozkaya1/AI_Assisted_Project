@@ -1,0 +1,553 @@
+[
+ {
+  "key": "demillo1978",
+  "type": "article",
+  "title": "Hints on test data selection: Help for the practicing programmer",
+  "authors": [
+   "Richard A. DeMillo",
+   "Richard J. Lipton",
+   "Frederick G. Sayward"
+  ],
+  "year": 1978,
+  "container": "Computer",
+  "volume": "11",
+  "issue": "4",
+  "pages": "34-41",
+  "doi": "10.1109/C-M.1978.218136"
+ },
+ {
+  "key": "jia2011",
+  "type": "article",
+  "title": "An analysis and survey of the development of mutation testing",
+  "authors": [
+   "Yue Jia",
+   "Mark Harman"
+  ],
+  "year": 2011,
+  "container": "IEEE Transactions on Software Engineering",
+  "volume": "37",
+  "issue": "5",
+  "pages": "649-678",
+  "doi": "10.1109/TSE.2010.62"
+ },
+ {
+  "key": "papadakis2019",
+  "type": "article",
+  "title": "Mutation testing advances: An analysis and survey",
+  "authors": [
+   "Mike Papadakis",
+   "Marinos Kintis",
+   "Jie M. Zhang",
+   "Yue Jia",
+   "Yves Le Traon",
+   "Mark Harman"
+  ],
+  "year": 2019,
+  "container": "Advances in Computers",
+  "volume": "112",
+  "pages": "275-378",
+  "publisher": "Elsevier",
+  "doi": "10.1016/bs.adcom.2018.03.015"
+ },
+ {
+  "key": "just2014",
+  "type": "inproceedings",
+  "title": "Are mutants a valid substitute for real faults in software testing?",
+  "authors": [
+   "René Just",
+   "Darioush Jalali",
+   "Laura Inozemtseva",
+   "Michael D. Ernst",
+   "Reid Holmes",
+   "Gordon Fraser"
+  ],
+  "year": 2014,
+  "container": "Proceedings of the 22nd ACM SIGSOFT International Symposium on Foundations of Software Engineering (FSE)",
+  "pages": "654-665",
+  "doi": "10.1145/2635868.2635929"
+ },
+ {
+  "key": "inozemtseva2014",
+  "type": "inproceedings",
+  "title": "Coverage is not strongly correlated with test suite effectiveness",
+  "authors": [
+   "Laura Inozemtseva",
+   "Reid Holmes"
+  ],
+  "year": 2014,
+  "container": "Proceedings of the 36th International Conference on Software Engineering (ICSE)",
+  "pages": "435-445",
+  "doi": "10.1145/2568225.2568271"
+ },
+ {
+  "key": "madeyski2014",
+  "type": "article",
+  "title": "Overcoming the equivalent mutant problem: A systematic literature review and a comparative experiment of second order mutation",
+  "authors": [
+   "Lech Madeyski",
+   "Wojciech Orzeszyna",
+   "Richard Torkar",
+   "Mariusz Józala"
+  ],
+  "year": 2014,
+  "container": "IEEE Transactions on Software Engineering",
+  "volume": "40",
+  "issue": "1",
+  "pages": "23-42",
+  "doi": "10.1109/TSE.2013.44"
+ },
+ {
+  "key": "kushigian2024",
+  "type": "inproceedings",
+  "title": "Equivalent mutants in the wild: Identifying and efficiently suppressing equivalent mutants for Java programs",
+  "authors": [
+   "Benjamin Kushigian",
+   "Samuel J. Kaufman",
+   "Ryan Featherman",
+   "Hannah Potter",
+   "Ardi Madadi",
+   "René Just"
+  ],
+  "year": 2024,
+  "container": "Proceedings of the 33rd ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA)",
+  "pages": "654-665",
+  "doi": "10.1145/3650212.3680310"
+ },
+ {
+  "key": "myers2011",
+  "type": "book",
+  "title": "The Art of Software Testing",
+  "authors": [
+   "Glenford J. Myers",
+   "Corey Sandler",
+   "Tom Badgett"
+  ],
+  "year": 2011,
+  "edition": "3rd",
+  "publisher": "John Wiley & Sons",
+  "location": "Hoboken, NJ, USA",
+  "doi": "10.1002/9781119202486"
+ },
+ {
+  "key": "fraser2011",
+  "type": "inproceedings",
+  "title": "EvoSuite: Automatic test suite generation for object-oriented software",
+  "authors": [
+   "Gordon Fraser",
+   "Andrea Arcuri"
+  ],
+  "year": 2011,
+  "container": "Proceedings of the 19th ACM SIGSOFT Symposium and the 13th European Conference on Foundations of Software Engineering (ESEC/FSE)",
+  "pages": "416-419",
+  "doi": "10.1145/2025113.2025179"
+ },
+ {
+  "key": "lukasczyk2022",
+  "type": "inproceedings",
+  "title": "Pynguin: Automated unit test generation for Python",
+  "authors": [
+   "Stephan Lukasczyk",
+   "Gordon Fraser"
+  ],
+  "year": 2022,
+  "container": "Proceedings of the ACM/IEEE 44th International Conference on Software Engineering: Companion Proceedings (ICSE-Companion)",
+  "pages": "168-172",
+  "doi": "10.1145/3510454.3516829"
+ },
+ {
+  "key": "schafer2024",
+  "type": "article",
+  "title": "An empirical evaluation of using large language models for automated unit test generation",
+  "authors": [
+   "Max Schäfer",
+   "Sarah Nadi",
+   "Aryaz Eghbali",
+   "Frank Tip"
+  ],
+  "year": 2024,
+  "container": "IEEE Transactions on Software Engineering",
+  "volume": "50",
+  "issue": "1",
+  "pages": "85-105",
+  "doi": "10.1109/TSE.2023.3334955",
+  "arxiv_id": "2302.06527"
+ },
+ {
+  "key": "yuan2024",
+  "type": "article",
+  "title": "Evaluating and improving ChatGPT for unit test generation",
+  "authors": [
+   "Zhiqiang Yuan",
+   "Mingwei Liu",
+   "Shiji Ding",
+   "Kaixin Wang",
+   "Yixuan Chen",
+   "Xin Peng",
+   "Yiling Lou"
+  ],
+  "year": 2024,
+  "container": "Proceedings of the ACM on Software Engineering",
+  "volume": "1",
+  "issue": "FSE",
+  "pages": "1703-1726",
+  "doi": "10.1145/3660783"
+ },
+ {
+  "key": "alshahwan2024",
+  "type": "inproceedings",
+  "title": "Automated unit test improvement using large language models at Meta",
+  "authors": [
+   "Nadia Alshahwan",
+   "Jubin Chheda",
+   "Anastasia Finogenova",
+   "Beliz Gokkaya",
+   "Mark Harman",
+   "Inna Harper",
+   "Alexandru Marginean",
+   "Shubho Sengupta",
+   "Eddy Wang"
+  ],
+  "year": 2024,
+  "container": "Companion Proceedings of the 32nd ACM International Conference on the Foundations of Software Engineering (FSE Companion)",
+  "pages": "185-196",
+  "doi": "10.1145/3663529.3663839"
+ },
+ {
+  "key": "ryan2024",
+  "type": "article",
+  "title": "Code-aware prompting: A study of coverage-guided test generation in regression setting using LLM",
+  "authors": [
+   "Gabriel Ryan",
+   "Siddhartha Jain",
+   "Mingyue Shang",
+   "Shiqi Wang",
+   "Xiaofei Ma",
+   "Murali Krishna Ramanathan",
+   "Baishakhi Ray"
+  ],
+  "year": 2024,
+  "container": "Proceedings of the ACM on Software Engineering",
+  "volume": "1",
+  "issue": "FSE",
+  "pages": "951-971",
+  "doi": "10.1145/3643769"
+ },
+ {
+  "key": "pizzorno2025",
+  "type": "article",
+  "title": "CoverUp: Effective high coverage test generation for Python",
+  "authors": [
+   "Juan Altmayer Pizzorno",
+   "Emery D. Berger"
+  ],
+  "year": 2025,
+  "container": "Proceedings of the ACM on Software Engineering",
+  "volume": "2",
+  "issue": "FSE",
+  "pages": "2897-2919",
+  "doi": "10.1145/3729398"
+ },
+ {
+  "key": "yang2024",
+  "type": "inproceedings",
+  "title": "On the evaluation of large language models in unit test generation",
+  "authors": [
+   "Lin Yang",
+   "Chen Yang",
+   "Shutao Gao",
+   "Weijing Wang",
+   "Bo Wang",
+   "Qihao Zhu",
+   "Xiao Chu",
+   "Jianyi Zhou",
+   "Guangtai Liang",
+   "Qianxiang Wang",
+   "Junjie Chen"
+  ],
+  "year": 2024,
+  "container": "Proceedings of the 39th IEEE/ACM International Conference on Automated Software Engineering (ASE)",
+  "pages": "1607-1619",
+  "doi": "10.1145/3691620.3695529"
+ },
+ {
+  "key": "ouedraogo2026",
+  "type": "article",
+  "title": "Prompt engineering in LLMs for automated unit test generation: A large-scale study",
+  "authors": [
+   "Wendkûuni C. Ouédraogo",
+   "Abdoul Kader Kaboré",
+   "Yinghua Li",
+   "Haoye Tian",
+   "Anil Koyuncu",
+   "Jacques Klein",
+   "David Lo",
+   "Tegawendé F. Bissyandé"
+  ],
+  "year": 2026,
+  "container": "Empirical Software Engineering",
+  "volume": "31",
+  "issue": "4",
+  "pages": "103",
+  "doi": "10.1007/s10664-026-10840-4"
+ },
+ {
+  "key": "chu2026",
+  "type": "misc",
+  "title": "Large language models for unit test generation: Achievements, challenges, and opportunities",
+  "authors": [
+   "Bei Chu",
+   "Yang Feng",
+   "Kui Liu",
+   "Zhaoqiang Guo",
+   "Yichi Zhang",
+   "Hange Shi",
+   "Zifan Nan",
+   "Baowen Xu"
+  ],
+  "year": 2026,
+  "container": "arXiv",
+  "arxiv_id": "2511.21382"
+ },
+ {
+  "key": "leunig2026",
+  "type": "misc",
+  "title": "Think harder, not hotter? Temperature and reasoning effort in LLM unit test generation",
+  "authors": [
+   "Simon Leunig"
+  ],
+  "year": 2026,
+  "container": "arXiv",
+  "arxiv_id": "2612.25263"
+ },
+ {
+  "key": "dakhel2024",
+  "type": "article",
+  "title": "Effective test generation using pre-trained large language models and mutation testing",
+  "authors": [
+   "Arghavan Moradi Dakhel",
+   "Amin Nikanjam",
+   "Vahid Majdinasab",
+   "Foutse Khomh",
+   "Michel C. Desmarais"
+  ],
+  "year": 2024,
+  "container": "Information and Software Technology",
+  "volume": "171",
+  "pages": "107468",
+  "doi": "10.1016/j.infsof.2024.107468"
+ },
+ {
+  "key": "wang2026mutgen",
+  "type": "article",
+  "title": "Mutation-guided unit test generation with a large language model",
+  "authors": [
+   "Guancheng Wang",
+   "Qinghua Xu",
+   "Lionel C. Briand",
+   "Kui Liu"
+  ],
+  "year": 2026,
+  "container": "IEEE Transactions on Software Engineering",
+  "volume": "52",
+  "issue": "5",
+  "pages": "1657-1671",
+  "doi": "10.1109/TSE.2026.3682975",
+  "arxiv_id": "2506.02954"
+ },
+ {
+  "key": "harman2025",
+  "type": "inproceedings",
+  "title": "Mutation-guided LLM-based test generation at Meta",
+  "authors": [
+   "Mark Harman",
+   "Jillian Ritchey",
+   "Inna Harper",
+   "Shubho Sengupta",
+   "Ke Mao",
+   "Abhishek Gulati",
+   "Christopher Foster",
+   "Hervé Robert"
+  ],
+  "year": 2025,
+  "container": "Proceedings of the 33rd ACM International Conference on the Foundations of Software Engineering (FSE Companion)",
+  "doi": "10.1145/3696630.3728544",
+  "arxiv_id": "2501.12862",
+  "pages": "180-191"
+ },
+ {
+  "key": "chang2026advertest",
+  "type": "article",
+  "title": "Test vs mutant: Adversarial LLM agents for robust unit test generation",
+  "authors": [
+   "Pengyu Chang",
+   "Yixiong Fang",
+   "Silin Chen",
+   "Yuling Shi",
+   "Beijun Shen",
+   "Xiaodong Gu"
+  ],
+  "year": 2026,
+  "container": "Proceedings of the ACM on Software Engineering",
+  "volume": "3",
+  "issue": "ISSTA",
+  "pages": "710-733",
+  "doi": "10.1145/3832122",
+  "arxiv_id": "2602.08146"
+ },
+ {
+  "key": "khalili2026",
+  "type": "article",
+  "title": "LLMutantKiller: Using large language models to generate tests that kill mutants",
+  "authors": [
+   "Farideh Khalili",
+   "Aidan Domondon",
+   "Harshit Garg",
+   "Frank Tip"
+  ],
+  "year": 2026,
+  "container": "Proceedings of the ACM on Software Engineering",
+  "volume": "3",
+  "issue": "ISSTA",
+  "pages": "152-174",
+  "doi": "10.1145/3832098"
+ },
+ {
+  "key": "lee2026adit",
+  "type": "misc",
+  "title": "Adversarial iterative unit test generation with large language models",
+  "authors": [
+   "Dongjun Lee",
+   "Juyong Lee",
+   "Changho Hwang",
+   "Kimin Lee"
+  ],
+  "year": 2026,
+  "container": "ICLR 2026 Workshop on Agentic AI in the Wild: From Hallucinations to Reliable Autonomy",
+  "url": "https://iclr.cc/virtual/2026/10021096"
+ },
+ {
+  "key": "bouafif2025",
+  "type": "inproceedings",
+  "title": "PRIMG: Efficient LLM-driven test generation using mutant prioritization",
+  "authors": [
+   "Mohamed Salah Bouafif",
+   "Mohammad Hamdaqa",
+   "Edward Zulkoski"
+  ],
+  "year": 2025,
+  "container": "Proceedings of the 29th International Conference on Evaluation and Assessment in Software Engineering (EASE)",
+  "pages": "1107-1116",
+  "doi": "10.1145/3756681.3756991"
+ },
+ {
+  "key": "wang2026llmmut",
+  "type": "article",
+  "title": "A comprehensive study on large language models for mutation testing",
+  "authors": [
+   "Bo Wang",
+   "Mingda Chen",
+   "Ming Deng",
+   "Youfang Lin",
+   "Mark Harman",
+   "Mike Papadakis",
+   "Jie M. Zhang"
+  ],
+  "year": 2026,
+  "container": "ACM Transactions on Software Engineering and Methodology",
+  "doi": "10.1145/3805038",
+  "arxiv_id": "2406.09843",
+  "volume": "35",
+  "issue": "12",
+  "pages": "1-39"
+ },
+ {
+  "key": "tian2024",
+  "type": "inproceedings",
+  "title": "Large language models for equivalent mutant detection: How far are we?",
+  "authors": [
+   "Zhao Tian",
+   "Honglin Shu",
+   "Dong Wang",
+   "Xuejie Cao",
+   "Yasutaka Kamei",
+   "Junjie Chen"
+  ],
+  "year": 2024,
+  "container": "Proceedings of the 33rd ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA)",
+  "pages": "1733-1745",
+  "doi": "10.1145/3650212.3680395",
+  "arxiv_id": "2408.01760"
+ },
+ {
+  "key": "shu2026",
+  "type": "article",
+  "title": "Large language models for multi-lingual equivalent mutant detection: An extended empirical study",
+  "authors": [
+   "Honglin Shu",
+   "Zhao Tian",
+   "Dong Wang",
+   "Junji Yu",
+   "Jiazhe Zhang",
+   "Xuejie Cao",
+   "Junjie Chen",
+   "Yasutaka Kamei"
+  ],
+  "year": 2026,
+  "container": "ACM Transactions on Software Engineering and Methodology",
+  "doi": "10.1145/3861064"
+ },
+ {
+  "key": "chang2026pyro",
+  "type": "inproceedings",
+  "title": "LLM-Pyro: LLM-based mutation testing with equivalence triage for Python",
+  "authors": [
+   {
+    "given": "Victor Manuel",
+    "family": "Chang"
+   },
+   {
+    "given": "Marcelo Manoel",
+    "family": "de Lima Filho"
+   },
+   {
+    "given": "Awdren",
+    "family": "Fontão"
+   }
+  ],
+  "year": 2026,
+  "container": "Anais do XI Simpósio Brasileiro de Testes de Software Sistemático e Automatizado (SAST)",
+  "pages": "179-188",
+  "doi": "10.5753/sast.2026.31353"
+ },
+ {
+  "key": "shi2026",
+  "type": "misc",
+  "title": "Beyond coverage and mutation: A blind-spot analysis of LLM-generated unit tests",
+  "authors": [
+   "Xiaoyu Shi",
+   "Wenqiang Luo",
+   "Boyang Yang",
+   "Haoye Tian"
+  ],
+  "year": 2026,
+  "container": "arXiv",
+  "arxiv_id": "2610.32548"
+ },
+ {
+  "key": "zhao2026",
+  "type": "article",
+  "title": "Do coverage and mutation scores of LLM-generated test suites correlate with their effectiveness? (Replicability study)",
+  "authors": [
+   "Junda Zhao",
+   "Shurui Zhou",
+   "Eldan Cohen"
+  ],
+  "year": 2026,
+  "container": "Proceedings of the ACM on Software Engineering",
+  "volume": "3",
+  "issue": "ISSTA",
+  "doi": "10.1145/3832093",
+  "arxiv_id": "2607.22880",
+  "pages": "30-53"
+ }
+]
