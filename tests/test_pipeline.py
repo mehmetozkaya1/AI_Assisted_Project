@@ -142,3 +142,15 @@ def test_tests_that_patch_internals_are_rejected(code):
 def test_plain_custom_class_without_operators_is_allowed():
     code = HEAD + "class Box:\n    pass\n\ndef test_x():\n    assert is_valid_day(1, 4) is True\n"
     assert static_check(code) is None
+
+
+@pytest.mark.parametrize("code, stage", [
+    ("from timeparse import _interpret_as_minutes\n\ndef test_x():\n    assert _interpret_as_minutes('1', {})\n",
+     "private_access"),
+    ("import timeparse\n\ndef test_x():\n    assert timeparse._helper(1)\n", "private_access"),
+    ("from timeparse import timeparse\n\ndef test_x():\n    for _ in range(2):\n        assert timeparse('1s') == 1\n",
+     None),
+])
+def test_private_names_are_rejected(code, stage):
+    result = static_check(code)
+    assert (result.stage if result else None) == stage

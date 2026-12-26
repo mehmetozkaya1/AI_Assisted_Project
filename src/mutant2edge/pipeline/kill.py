@@ -28,6 +28,7 @@ PROBLEMS = {   # what the repair prompt tells the model, per failed validation s
                        "observable behaviour: return values and raised exceptions.",
     "patches_internals": "The test patches built-ins, globals or module attributes, uses mocks, or defines classes "
                          "that override operators. Call the public functions with ordinary input values only.",
+    "private_access": "The test uses a private name (starting with `_`). Test only the public functions.",
     "import_error": "The test file could not be imported or collected by pytest.",
     "fails_on_original": "The test FAILS on the original module, so an expected value is wrong for the original code.",
     "flaky": "The test gives different results when it is run several times.",

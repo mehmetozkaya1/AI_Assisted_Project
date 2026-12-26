@@ -1,7 +1,7 @@
 """Validation of one generated test against the original module and one mutant.
 
 Checks run cheapest first; the first failing check is reported as `stage`:
-  no_code -> syntax -> no_test -> no_assertion -> inspects_source -> patches_internals   (static)
+  no_code -> syntax -> no_test -> no_assertion -> inspects_source -> patches_internals -> private_access
   import_error -> fails_on_original -> flaky          (run on the original, `reruns` times)
   mutant_survives                                      (run on the mutant)
 `killed` means every check passed and the test fails on the mutant.
@@ -22,7 +22,7 @@ CODE_BLOCK = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.DOTALL)
 @dataclass
 class Validation:
     stage: str  # killed | no_code | syntax | no_test | no_assertion | inspects_source | patches_internals |
-                # import_error |
+                # private_access | import_error |
                 # fails_on_original | flaky | mutant_survives
     detail: str = ""
 
@@ -114,6 +114,30 @@ def patches_internals(node: ast.AST, extra_classes: set[str] = frozenset()) -> s
     return None
 
 
+def _is_private(name: str) -> bool:
+    return name.startswith("_") and not name.startswith("__") and len(name) > 1
+
+
+def private_names(tree: ast.AST) -> set[str]:
+    """Names bound by `from module import _helper` in the test code."""
+    return {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+            for a in n.names if _is_private(a.name)}
+
+
+def private_access(node: ast.AST, privates: set[str] = frozenset()) -> str | None:
+    """First use of a private (`_name`) function or attribute; else None. Pilot 3 (2026-12-26): a test called
+    timeparse._interpret_as_minutes with a dict the public function never builds."""
+    privates = private_names(node) | set(privates)
+    for n in ast.walk(node):
+        if isinstance(n, ast.ImportFrom) and any(_is_private(a.name) for a in n.names):
+            return f"from {n.module} import {next(a.name for a in n.names if _is_private(a.name))}"
+        if isinstance(n, ast.Name) and n.id in privates:
+            return n.id
+        if isinstance(n, ast.Attribute) and _is_private(n.attr):
+            return f".{n.attr}"
+    return None
+
+
 def static_check(code: str | None) -> Validation | None:
     """Problems we can see without running anything; None if the code looks fine."""
     if code is None:
@@ -133,6 +157,9 @@ def static_check(code: str | None) -> Validation | None:
     found = patches_internals(tree)
     if found:
         return Validation("patches_internals", f"the test uses `{found}`")
+    found = private_access(tree)
+    if found:
+        return Validation("private_access", f"the test uses `{found}`")
     return None
 
 
