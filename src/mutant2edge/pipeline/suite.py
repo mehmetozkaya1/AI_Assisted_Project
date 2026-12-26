@@ -1,7 +1,7 @@
 """Run a whole generated test file against many mutants (used by C0 and Pynguin, and for cross-kills).
 
 1. Static clean-up: the file must parse; test functions without an assertion, or that read/inspect
-   source code instead of running it, are dropped.
+   source code, patch built-ins/globals, use mocks or rig operators instead of running it, are dropped.
 2. Run on the original `reruns` times: tests that fail the first time are dropped as `fails_on_original`,
    tests that fail later as `flaky` (the usual practice for generated suites: keep only passing tests).
 3. Run the remaining tests once per mutant. A mutant is killed if at least one test fails on it;
@@ -17,7 +17,8 @@ from pathlib import Path
 
 from mutant2edge.mutation.apply import mutated_source
 from mutant2edge.mutation.cosmic_ray_runner import Mutant
-from mutant2edge.pipeline.validate import TEST_FILE, find_test_functions, has_assertion, inspects_source
+from mutant2edge.pipeline.validate import (TEST_FILE, find_test_functions, has_assertion, inspects_source,
+                                           operator_classes, patches_internals)
 from mutant2edge.sandbox import Sandbox, summarize_failure
 
 REPORT = "report.xml"
@@ -91,6 +92,9 @@ def evaluate_suite(code: str | None, subject_dir: Path, module_file: str, source
     res.dropped = {f.name: "no_assertion" for f in funcs if not has_assertion(f)}
     res.dropped.update({f.name: "inspects_source" for f in funcs
                         if f.name not in res.dropped and inspects_source(f)})
+    rigged = operator_classes(tree)
+    res.dropped.update({f.name: "patches_internals" for f in funcs
+                        if f.name not in res.dropped and patches_internals(f, rigged)})
     code = drop_tests(code, set(res.dropped)) if res.dropped else code
 
     with Sandbox(subject_dir) as box:

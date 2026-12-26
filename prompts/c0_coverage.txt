@@ -16,5 +16,6 @@ Rules:
 - Write top-level test functions whose names start with `test_` (no test classes).
 - Import what you need with `from $module_name import ...`.
 - Use plain `assert` statements (or `pytest.raises`). No fixtures, randomness, files or network.
-- Test only observable behaviour (return values, raised exceptions). Do not read or inspect source code or bytecode.
+- Test only observable behaviour (return values, raised exceptions) of the public functions, called with ordinary input values.
+- Do not read or inspect source code, patch built-ins, globals or module attributes, use mocks, or define classes that override operators.
 - Reply with one ```python code block that contains the imports and the tests, and nothing else.

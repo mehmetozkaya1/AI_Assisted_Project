@@ -84,3 +84,10 @@ def test_suite_drops_tests_that_read_source(subject):
     code = SUITE + "\n\nimport inspect\n\ndef test_peek():\n    assert 'day' in inspect.getsource(is_valid_day)\n"
     res = evaluate(code, subject)
     assert res.dropped["test_peek"] == "inspects_source" and "m_0044" in res.killed
+
+
+def test_suite_drops_tests_using_rigged_classes(subject):
+    code = SUITE + "\n\nclass Weird(int):\n    def __lt__(self, o):\n        return True\n\n" \
+                   "def test_rigged():\n    assert is_valid_day(Weird(5), 4) is False\n"
+    res = evaluate(code, subject)
+    assert res.dropped["test_rigged"] == "patches_internals"

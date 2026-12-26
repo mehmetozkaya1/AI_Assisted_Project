@@ -103,3 +103,42 @@ def test_c1_gives_up_after_budget(subject):
 ])
 def test_tests_that_read_source_are_rejected(code):
     assert static_check(code).stage == "inspects_source"
+
+
+SPY_RANGE = '''import builtins
+from calendar_utils import is_valid_day
+
+def test_x():
+    real_range, calls = builtins.range, []
+    builtins.range = lambda *a: calls.append(a) or real_range(*a)
+    try:
+        assert is_valid_day(1, 4)
+    finally:
+        builtins.range = real_range
+'''
+RIGGED_INT = '''from calendar_utils import is_valid_day
+
+class Weird(int):
+    def __lt__(self, other):
+        return True
+
+def test_x():
+    assert is_valid_day(Weird(1), 4) is False
+'''
+GLOBALS = '''from calendar_utils import is_valid_day
+
+def test_x():
+    is_valid_day.__globals__["max"] = min
+    assert is_valid_day(1, 4)
+'''
+
+
+@pytest.mark.parametrize("code", [SPY_RANGE, RIGGED_INT, GLOBALS,
+                                  "from unittest import mock\n\ndef test_x():\n    assert mock\n"])
+def test_tests_that_patch_internals_are_rejected(code):
+    assert static_check(code).stage == "patches_internals"
+
+
+def test_plain_custom_class_without_operators_is_allowed():
+    code = HEAD + "class Box:\n    pass\n\ndef test_x():\n    assert is_valid_day(1, 4) is True\n"
+    assert static_check(code) is None

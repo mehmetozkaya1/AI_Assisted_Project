@@ -1,7 +1,7 @@
 """Validation of one generated test against the original module and one mutant.
 
 Checks run cheapest first; the first failing check is reported as `stage`:
-  no_code -> syntax -> no_test -> no_assertion -> inspects_source   (static, no execution)
+  no_code -> syntax -> no_test -> no_assertion -> inspects_source -> patches_internals   (static)
   import_error -> fails_on_original -> flaky          (run on the original, `reruns` times)
   mutant_survives                                      (run on the mutant)
 `killed` means every check passed and the test fails on the mutant.
@@ -21,7 +21,8 @@ CODE_BLOCK = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.DOTALL)
 
 @dataclass
 class Validation:
-    stage: str  # killed | no_code | syntax | no_test | no_assertion | inspects_source | import_error |
+    stage: str  # killed | no_code | syntax | no_test | no_assertion | inspects_source | patches_internals |
+                # import_error |
                 # fails_on_original | flaky | mutant_survives
     detail: str = ""
 
@@ -76,6 +77,43 @@ def inspects_source(node: ast.AST) -> str | None:
     return None
 
 
+# Pilot 2 (2026-12-26): with source reading blocked, the model patched `range` through builtins or
+# f.__globals__ and fed int subclasses with rigged operators into the loop. Such tests are rejected too.
+PATCH_MODULES = {"builtins", "mock", "unittest.mock"}
+PATCH_NAMES = {"__builtins__", "monkeypatch", "setattr", "delattr", "patch", "Mock", "MagicMock"}
+PATCH_ATTRS = {"__globals__", "__builtins__", "__dict__", "__closure__", "__defaults__", "__kwdefaults__"}
+OPERATOR_DUNDERS = {f"__{n}__" for n in (
+    "eq ne lt le gt ge hash bool len iter next contains getitem index int float "
+    "add radd sub rsub mul rmul truediv rtruediv floordiv rfloordiv mod rmod pow rpow "
+    "and rand or ror xor rxor lshift rshift neg pos abs invert").split()}
+
+
+def operator_classes(node: ast.AST) -> set[str]:
+    """Names of classes defined in the test code that override operators."""
+    return {c.name for c in ast.walk(node) if isinstance(c, ast.ClassDef)
+            and any(isinstance(f, ast.FunctionDef) and f.name in OPERATOR_DUNDERS for f in c.body)}
+
+
+def patches_internals(node: ast.AST, extra_classes: set[str] = frozenset()) -> str | None:
+    """First construct that patches built-ins/globals, mocks, or rigs operators; else None."""
+    rigged = operator_classes(node) | set(extra_classes)
+    for n in ast.walk(node):
+        if isinstance(n, ast.Import) and any(a.name in PATCH_MODULES for a in n.names):
+            return f"import {n.names[0].name}"
+        if isinstance(n, ast.ImportFrom) and (n.module in PATCH_MODULES or
+                                              (n.module == "unittest" and any(a.name == "mock" for a in n.names))):
+            return f"from {n.module} import ..."
+        if isinstance(n, ast.Name) and (n.id in PATCH_NAMES or n.id in rigged):
+            return n.id if n.id in PATCH_NAMES else f"class {n.id} that overrides operators"
+        if isinstance(n, ast.arg) and n.arg == "monkeypatch":
+            return "monkeypatch"
+        if isinstance(n, ast.Attribute) and n.attr in PATCH_ATTRS:
+            return f".{n.attr}"
+        if isinstance(n, ast.ClassDef) and n.name in rigged:
+            return f"class {n.name} that overrides operators"
+    return None
+
+
 def static_check(code: str | None) -> Validation | None:
     """Problems we can see without running anything; None if the code looks fine."""
     if code is None:
@@ -92,6 +130,9 @@ def static_check(code: str | None) -> Validation | None:
     found = inspects_source(tree)
     if found:
         return Validation("inspects_source", f"the test uses `{found}`")
+    found = patches_internals(tree)
+    if found:
+        return Validation("patches_internals", f"the test uses `{found}`")
     return None
 
 

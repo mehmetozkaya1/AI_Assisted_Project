@@ -16,9 +16,9 @@ mutation:
 llm:
   provider: kie                 # KIE AI gateway, Anthropic Messages format
   base_url: https://api.kie.ai/claude   # the SDK appends /v1/messages
-  model: claude-sonnet-5-5      # same model for C0–C3
-  max_output_tokens: 2048
-  effort: low                   # output_config.effort for every call (cost: about -25%); same for C0-C3
+  model: claude-haiku-5-5       # same model for C0–C3 (was claude-sonnet-5-5; switched for budget 2026-12-26)
+  max_output_tokens: 4096        # thinking counts here; 2048 risked cut-off C0 suites
+  effort: null                  # model default (Haiku 5.5: medium); same for C0-C3
   api_key_env: KIE_API_KEY      # read from environment / .env, never commit
   cache_dir: .cache/llm
 
@@ -44,11 +44,11 @@ equivalence:
   manual_sample_size: 50
 
 experiment:
-  repeats: 3                    # reduced from 5 to fit the credit budget (2026-12-26)
+  repeats: 2                    # reduced from 5 to fit the credit budget (2026-12-26)
   seeds: [1, 2, 3, 4, 5]        # Pynguin seed per repeat index
   sample_per_subject: 5         # survivors of the original tests sampled per subject, same for all strategies
   sample_seed: 2026
-  credit_limit: 700             # the runner stops before passing this (KIE credits)
+  credit_limit: 400             # per experiment folder; ~260 of the 700 total went to pilots 1-2
 
 paths:
   benchmarks: benchmarks/
