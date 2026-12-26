@@ -18,6 +18,7 @@ llm:
   base_url: https://api.kie.ai/claude   # the SDK appends /v1/messages
   model: claude-sonnet-5-5      # same model for C0–C3
   max_output_tokens: 2048
+  effort: low                   # output_config.effort for every call (cost: about -25%); same for C0-C3
   api_key_env: KIE_API_KEY      # read from environment / .env, never commit
   cache_dir: .cache/llm
 
@@ -30,7 +31,7 @@ configurations:                 # generation strategies compared in RQ1
 
 budget:
   max_attempts_per_mutant: 3    # generation + repair attempts
-  max_rounds_per_function: 4    # MutGen converged at ~4 rounds
+  max_rounds_per_function: 2    # MutGen used ~4; reduced to 2 to fit the credit budget (2026-12-26)
   pynguin_search_time_seconds: 60
 
 validation:
@@ -43,8 +44,11 @@ equivalence:
   manual_sample_size: 50
 
 experiment:
-  repeats: 5
-  seeds: [1, 2, 3, 4, 5]
+  repeats: 3                    # reduced from 5 to fit the credit budget (2026-12-26)
+  seeds: [1, 2, 3, 4, 5]        # Pynguin seed per repeat index
+  sample_per_subject: 5         # survivors of the original tests sampled per subject, same for all strategies
+  sample_seed: 2026
+  credit_limit: 700             # the runner stops before passing this (KIE credits)
 
 paths:
   benchmarks: benchmarks/

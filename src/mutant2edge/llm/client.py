@@ -58,9 +58,12 @@ class UsageStats:
         self.credits += r.credits
 
 
-def cache_key(model: str, prompt_version: str, system: str, prompt: str, max_tokens: int, repeat: int) -> str:
-    """Hash of everything that changes the answer. `repeat` separates the 5 experiment repeats."""
-    payload = json.dumps([model, prompt_version, system, prompt, max_tokens, repeat], ensure_ascii=False)
+def cache_key(model: str, prompt_version: str, system: str, prompt: str, max_tokens: int, repeat: int,
+              effort: str | None = None) -> str:
+    """Hash of everything that changes the answer. `repeat` separates the experiment repeats.
+    `effort` is only added when set, so keys made before it existed stay valid."""
+    fields = [model, prompt_version, system, prompt, max_tokens, repeat] + ([effort] if effort else [])
+    payload = json.dumps(fields, ensure_ascii=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -90,6 +93,7 @@ class LLMClient:
     log_path: Path | None = None
     max_retries: int = 3
     timeout_s: float = 300.0
+    effort: str | None = None       # output_config.effort (low | medium | high ...); None = model default
     stats: UsageStats = field(default_factory=UsageStats)
 
     def __post_init__(self) -> None:
@@ -100,11 +104,12 @@ class LLMClient:
     @classmethod
     def from_config(cls, cfg: dict, log_path: Path | None = None) -> "LLMClient":
         llm = cfg["llm"]
-        return cls(model=llm["model"], base_url=llm["base_url"], api_key_env=llm["api_key_env"], max_tokens=llm["max_output_tokens"], cache_dir=Path(llm["cache_dir"]), log_path=log_path)
+        return cls(model=llm["model"], base_url=llm["base_url"], api_key_env=llm["api_key_env"], max_tokens=llm["max_output_tokens"], cache_dir=Path(llm["cache_dir"]), log_path=log_path,
+                   effort=llm.get("effort"))
 
     # ------------------------------------------------------------------ public
     def complete(self, prompt: str, *, system: str = "", prompt_version: str = "adhoc", repeat: int = 0) -> LLMResponse:
-        key = cache_key(self.model, prompt_version, system, prompt, self.max_tokens, repeat)
+        key = cache_key(self.model, prompt_version, system, prompt, self.max_tokens, repeat, self.effort)
         hit = self._cache_get(key)
         if hit is not None:
             resp = LLMResponse(**{**hit, "cached": True, "credits": 0.0, "latency_s": 0.0})
@@ -133,6 +138,8 @@ class LLMClient:
                       messages=[{"role": "user", "content": prompt}])
         if system:
             kwargs["system"] = system
+        if self.effort:
+            kwargs["extra_body"] = {"output_config": {"effort": self.effort}}
         raw = self._client().messages.with_raw_response.create(**kwargs)
         return raw.http_response.json()
 

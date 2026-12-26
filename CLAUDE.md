@@ -95,6 +95,8 @@ All LLM configurations share the same model, temperature, budget and validation 
 
 **Pynguin:** 0.48.0 runs natively on Windows from its own venv (`.venv-pynguin`, path in `config/default.yaml` → `baselines.pynguin_python`); no Docker or WSL needed. It needs `PYNGUIN_DANGER_AWARE=1`, gets a temp copy of the subject, and its output is measured with the same suite evaluator as C0 (`pipeline/suite.py`). With default settings it stops as soon as it reaches full coverage (6 s on the toy module).
 
+**Budget decisions (agreed 2026-12-26, credit limit 700):** a full run (43 subjects × 5 repeats, all survivors) was estimated at ~2000 credits, so: (1) a fixed random **sample of at most 5 surviving mutants per subject** (205 mutants, seed 2026), the same for every strategy and repeat; (2) **3 repeats** instead of 5; (3) **2 rounds** instead of 4; (4) **`effort: low`** for every LLM call (tested on KIE: −37 % output tokens, −26 % credits on a C2 hypothesis prompt). Estimate: ~163 credits per repeat, ~490 in total; pilot (8 subjects, 1 repeat) ~43. Measured credit model: credits ≈ 0.16 × input k-tokens + 0.80 × output k-tokens (output includes thinking). Runner: `python -m mutant2edge.experiments NAME [--estimate]`, output in `results/experiment/NAME/`. Report these reductions as threats to validity.
+
 ### Structured LLM outputs (parse JSON, never free text)
 
 Edge-case hypothesis step:
@@ -121,7 +123,7 @@ Prompts live as versioned text files in `prompts/` (never inline in code). Log e
 - Test validity: % that import, % passing on the original, % flaky (unstable over 3 reruns), % without assertions.
 - Cost: LLM calls, input/output tokens, wall-clock time, estimated $ for API models.
 - Equivalence triage: on a random sample of `likely_equivalent` mutants, label manually (2 raters if possible) and report precision.
-- **Repeats:** each LLM configuration runs **5 times** with different seeds/temperatures (LLM output is non-deterministic). Report median and spread.
+- **Repeats:** each configuration runs **3 times** (reduced from 5 for budget, see §5) with a different repeat index (LLM output is non-deterministic; Pynguin gets seeds 1–3). Report median and spread.
 - **Statistics:** Wilcoxon signed-rank test (paired per subject function) and Vargha–Delaney Â12 effect size. Report every p-value, not only significant ones.
 - Record model name, version/snapshot and run date in every result file (models change over time; this is a threat to validity).
 
