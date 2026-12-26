@@ -40,7 +40,10 @@ def find_test_functions(tree: ast.AST) -> list[ast.FunctionDef]:
 
 
 def has_assertion(func: ast.FunctionDef) -> bool:
-    """`assert`, `pytest.raises(...)`/`pytest.warns(...)` or a unittest-style `self.assert*` call."""
+    """`assert`, `pytest.raises(...)`/`pytest.warns(...)`, a unittest-style `self.assert*` call, or an
+    `@pytest.mark.xfail` decorator (Pynguin marks tests that expect an exception this way)."""
+    if any("xfail" in ast.unparse(d) for d in func.decorator_list):
+        return True
     for node in ast.walk(func):
         if isinstance(node, ast.Assert):
             return True

@@ -44,7 +44,7 @@ Placeholders still open in the report: author name, student ID, e-mail, `[BENCHM
 
 Write the chosen options into `config/default.yaml` and update this file.
 
-**Agreed (2026-12-09):** Python 3.10 + pytest, run on Ubuntu · mutation tool **cosmic-ray** · LLM **`claude-sonnet-5-5` via KIE AI gateway** (official `anthropic` SDK with `base_url=https://api.kie.ai/claude` and `auth_token` = key from `KIE_API_KEY`; errors come with HTTP 200 as `{"code":..,"msg":..}`, so check the body. Claude Sonnet 5.5 rejects non-default `temperature`, so no temperature is set: the 5 repeats rely on the model's own non-determinism and use the repeat index in the cache key. Adaptive thinking is on by default and its tokens are billed as output.) · baseline **Pynguin** · budget 3 attempts/mutant, 4 rounds/function. Benchmark set still to be assembled (milestone 7).
+**Agreed (2026-12-09):** Python 3.10 + pytest, run on Windows (project `.venv`) · mutation tool **cosmic-ray** · LLM **`claude-sonnet-5-5` via KIE AI gateway** (official `anthropic` SDK with `base_url=https://api.kie.ai/claude` and `auth_token` = key from `KIE_API_KEY`; errors come with HTTP 200 as `{"code":..,"msg":..}`, so check the body. Claude Sonnet 5.5 rejects non-default `temperature`, so no temperature is set: the 5 repeats rely on the model's own non-determinism and use the repeat index in the cache key. Adaptive thinking is on by default and its tokens are billed as output.) · baseline **Pynguin** · budget 3 attempts/mutant, 4 rounds/function. Benchmark set still to be assembled (milestone 7).
 
 ## 5. System design
 
@@ -90,6 +90,10 @@ Write the chosen options into `config/default.yaml` and update this file.
 | B1 | `pynguin` | Search-based baseline (no LLM) |
 
 All LLM configurations share the same model, temperature, budget and validation step. Only the prompt strategy differs.
+
+**Experiment design (agreed 2026-12-26):** round 0 is C0 (it starts from the original tests). The mutants that survive the original tests + C0 tests are the targets of C1 / C2 / C3 (rounds 1–4), as in MuTAP and MutGen. So RQ1 compares C0 alone, C0+C1, C0+C2, C0+C3 and B1 (Pynguin) on the same subjects. Reason: on the toy module C0 alone killed 34/34 survivors, so the per-mutant strategies only matter for the hard mutants left after a normal LLM suite.
+
+**Pynguin:** 0.48.0 runs natively on Windows from its own venv (`.venv-pynguin`, path in `config/default.yaml` → `baselines.pynguin_python`); no Docker or WSL needed. It needs `PYNGUIN_DANGER_AWARE=1`, gets a temp copy of the subject, and its output is measured with the same suite evaluator as C0 (`pipeline/suite.py`). With default settings it stops as soon as it reaches full coverage (6 s on the toy module).
 
 ### Structured LLM outputs (parse JSON, never free text)
 

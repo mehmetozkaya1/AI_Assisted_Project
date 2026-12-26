@@ -63,8 +63,8 @@ class Sandbox:
         return path
 
 
-    def run_pytest(self, test_file: str, timeout_s: float) -> RunResult:
-        cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", test_file]
+    def run_pytest(self, test_file: str, timeout_s: float, extra_args: tuple[str, ...] = ()) -> RunResult:
+        cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--tb=short", *extra_args, test_file]
         try:
             proc = subprocess.run(cmd, cwd=self.root, env=_clean_env(self.root), capture_output=True, text=True, timeout=timeout_s)
         except subprocess.TimeoutExpired:
