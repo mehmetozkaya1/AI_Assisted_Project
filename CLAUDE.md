@@ -27,7 +27,7 @@ Example: mutant `day < 1` → `day <= 1` survives because no test uses `day = 1`
 | Literature review (32 verified references, 1978–2026; all DOI/arXiv/URL links checked on 2026-12-17) | ✅ done: `literature/refs.json`, `literature/verify_report.json` |
 | Report: Abstract, I. Introduction, II. Related Work (2.1–2.5 + Table I), References | ✅ generated from `template.docx` by `literature/build_report.py` → `IEEE_Term_Project_Report_27.docx` (jury form removed, references have clickable links). Edit text in the script and rebuild, not in Word. |
 | Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion | ⏳ placeholders in the template, to be written from our implementation and real results |
-| Implementation | ⏳ not started, which is what we build together now |
+| Implementation | ✅ milestones 2–6 (mutation wrapper, LLM client, C0–C3, Pynguin, sandboxed validation); next: benchmark set (milestone 7) |
 
 Placeholders still open in the report: author name, student ID, e-mail, `[BENCHMARKS]` (abstract and Table I) and `[RESULTS: ...]` (abstract). Language (Python) and tool (Cosmic Ray) are filled in. Section III–VI subsection titles are already renamed to fit our system (3.1–3.4, 4.1–4.3 per RQ, 5.1, 5.2, 6.1); their bodies are empty.
 
@@ -167,11 +167,11 @@ mutant2edge/
 ## 9. Milestones
 
 1. [x] Agree on open decisions (§4) → `config/default.yaml`
-2. [ ] Mutation wrapper: generate mutants for one example function, run existing tests, list survivors
-3. [ ] LLM client + cache + token accounting
-4. [ ] C1 (mutation prompt) end-to-end on 1 function → validation step working
-5. [ ] C2 hypothesis + generation; C3 triage
-6. [ ] C0 and Pynguin baseline
+2. [x] Mutation wrapper: generate mutants for one example function, run existing tests, list survivors
+3. [x] LLM client + cache + token accounting
+4. [x] C1 (mutation prompt) end-to-end on 1 function → validation step working
+5. [x] C2 hypothesis + generation; C3 triage
+6. [x] C0 and Pynguin baseline
 7. [ ] Benchmark set assembled (subjects + original tests)
 8. [ ] Pilot run (small subset, 1 repeat) → fix issues, estimate cost
 9. [ ] Full experiment (all configs × subjects × 5 repeats)
