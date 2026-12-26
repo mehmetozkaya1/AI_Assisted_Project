@@ -78,3 +78,9 @@ def test_xfail_counts_as_assertion_and_kills_when_it_passes(subject):
     res = evaluate(XFAIL_SUITE, subject)
     assert res.dropped == {} and res.n_kept == 1
     assert list(res.killed) == ["m_0044"]      # on m_0044 the call returns False -> strict XPASS -> failure
+
+
+def test_suite_drops_tests_that_read_source(subject):
+    code = SUITE + "\n\nimport inspect\n\ndef test_peek():\n    assert 'day' in inspect.getsource(is_valid_day)\n"
+    res = evaluate(code, subject)
+    assert res.dropped["test_peek"] == "inspects_source" and "m_0044" in res.killed

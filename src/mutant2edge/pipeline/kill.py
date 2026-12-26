@@ -24,6 +24,8 @@ PROBLEMS = {   # what the repair prompt tells the model, per failed validation s
     "syntax": "The code is not valid Python.",
     "no_test": "There is no test function (its name must start with `test`).",
     "no_assertion": "The test does not assert anything.",
+    "inspects_source": "The test reads or inspects source code (inspect, dis, ast, __code__, files). Test only "
+                       "observable behaviour: return values and raised exceptions.",
     "import_error": "The test file could not be imported or collected by pytest.",
     "fails_on_original": "The test FAILS on the original module, so an expected value is wrong for the original code.",
     "flaky": "The test gives different results when it is run several times.",

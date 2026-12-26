@@ -94,3 +94,12 @@ def test_c1_gives_up_after_budget(subject):
     llm = ScriptedLLM([as_answer(WEAK)] * 3)
     rec = kill_mutant(M44, subject, llm, max_attempts=3, reruns=1, prompts_dir=Path("prompts"))
     assert not rec["killed"] and rec["n_attempts"] == 3 and rec["final_test"] is None
+
+@pytest.mark.parametrize("code", [
+    "import inspect\nfrom calendar_utils import is_valid_day\n\ndef test_x():\n"
+    "    assert 'day < 1' in inspect.getsource(is_valid_day)\n",
+    "from calendar_utils import is_valid_day\n\ndef test_x():\n    assert is_valid_day.__code__.co_consts\n",
+    "import calendar_utils\n\ndef test_x():\n    assert 'day' in open(calendar_utils.__file__).read()\n",
+])
+def test_tests_that_read_source_are_rejected(code):
+    assert static_check(code).stage == "inspects_source"

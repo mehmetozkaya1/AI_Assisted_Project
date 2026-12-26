@@ -1,7 +1,7 @@
 """Validation of one generated test against the original module and one mutant.
 
 Checks run cheapest first; the first failing check is reported as `stage`:
-  no_code -> syntax -> no_test -> no_assertion       (static, no execution)
+  no_code -> syntax -> no_test -> no_assertion -> inspects_source   (static, no execution)
   import_error -> fails_on_original -> flaky          (run on the original, `reruns` times)
   mutant_survives                                      (run on the mutant)
 `killed` means every check passed and the test fails on the mutant.
@@ -21,7 +21,8 @@ CODE_BLOCK = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.DOTALL)
 
 @dataclass
 class Validation:
-    stage: str # killed | no_code | syntax | no_test | no_assertion | import_error | # fails_on_original | flaky | mutant_survives
+    stage: str  # killed | no_code | syntax | no_test | no_assertion | inspects_source | import_error |
+                # fails_on_original | flaky | mutant_survives
     detail: str = ""
 
     @property
@@ -54,6 +55,27 @@ def has_assertion(func: ast.FunctionDef) -> bool:
     return False
 
 
+# A test must check behaviour, not the code text. In the pilot (2026-12-26) the model "killed" equivalent
+# mutants with tests like `assert "i%2==0" in inspect.getsource(f)`; such tests are rejected.
+SOURCE_MODULES = {"inspect", "dis", "ast", "tokenize", "linecache", "importlib"}
+SOURCE_ATTRS = {"__code__", "__file__", "__loader__", "__spec__", "co_code", "co_consts", "co_names",
+                "getsource", "getsourcelines", "getsourcefile", "read_text", "read_bytes"}
+
+
+def inspects_source(node: ast.AST) -> str | None:
+    """Name of the first construct that reads or inspects code instead of running it, else None."""
+    for n in ast.walk(node):
+        if isinstance(n, ast.Import) and any(a.name.split(".")[0] in SOURCE_MODULES for a in n.names):
+            return f"import {n.names[0].name}"
+        if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] in SOURCE_MODULES:
+            return f"from {n.module} import ..."
+        if isinstance(n, ast.Name) and n.id in SOURCE_MODULES | {"open"}:
+            return n.id
+        if isinstance(n, ast.Attribute) and n.attr in SOURCE_ATTRS:
+            return f".{n.attr}"
+    return None
+
+
 def static_check(code: str | None) -> Validation | None:
     """Problems we can see without running anything; None if the code looks fine."""
     if code is None:
@@ -67,6 +89,9 @@ def static_check(code: str | None) -> Validation | None:
         return Validation("no_test", "no function whose name starts with test")
     if not all(has_assertion(f) for f in funcs):
         return Validation("no_assertion", "a test function has no assertion")
+    found = inspects_source(tree)
+    if found:
+        return Validation("inspects_source", f"the test uses `{found}`")
     return None
 
 
