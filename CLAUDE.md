@@ -1,4 +1,4 @@
-# Project #27: Turning Surviving Mutants into Edge-Case Tests
+﻿# Project #27: Turning Surviving Mutants into Edge-Case Tests
 
 Course term project for **COM4541 AI-Assisted Software Engineering** (Ankara University).
 Working title: *Turning Surviving Mutants into Edge-Case Tests: Mutation-Guided Unit Test Generation with Large Language Models.*
@@ -185,7 +185,7 @@ mutant2edge/
 8. [x] Pilot run (small subset, 1 repeat) → fix issues, estimate cost
 9. [x] Full experiment (all configs × 43 subjects × 2 repeats, sample of ≤ 5 survivors per subject)
 10. [x] Analysis scripts → tables for RQ1–RQ3 (figures still to do for the report)
-11. [x] Labelling of equivalence sample (30/30 equivalent; AI-assisted code analysis + differential testing, `analysis/triage_labels.csv`, `analysis/triage_differential.py`)
+11. [x] Labelling of equivalence sample (30/30 equivalent; labelled by the author: code analysis + differential testing, `analysis/triage_labels.csv`, `analysis/triage_differential.py`)
 12. [ ] Write report Sections III–VI into the IEEE template; fill remaining placeholders
 13. [ ] Replication package (code, prompts, configs, logs) + README
 

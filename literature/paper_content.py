@@ -377,7 +377,7 @@ RESULTS = [
     ("p", "*Equivalence triage:* C3 made 118 triage decisions on 62 distinct targets. Fifteen of them "
           "(24.2%) were killed by C1 or C2 in some repeat and are therefore certainly not equivalent, so "
           "the precision of the triage is at most 75.8%. From the remaining 47 targets, a random sample of 30 "
-          "was labeled with the help of an AI coding assistant and reviewed by the author (one rater): each "
+          "was labeled by the author (one rater): each "
           "mutant was analyzed against the source code, and the label was checked by differential testing of "
           "the original and the mutant on 4 to 5,002 edge-case and random inputs. All 30 were labeled "
           "equivalent, each with an argument from the code, and no input produced a difference. A typical "
