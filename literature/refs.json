@@ -549,5 +549,77 @@
   "doi": "10.1145/3832093",
   "arxiv_id": "2607.22880",
   "pages": "30-53"
+ },
+ {
+  "key": "chen2021",
+  "type": "preprint",
+  "title": "Evaluating large language models trained on code",
+  "authors": [
+   "Mark Chen",
+   "Jerry Tworek",
+   "Heewoo Jun",
+   "Qiming Yuan",
+   "Henrique Ponde de Oliveira Pinto",
+   "Jared Kaplan",
+   "Harri Edwards",
+   "Yuri Burda",
+   "Nicholas Joseph",
+   "Greg Brockman"
+  ],
+  "year": 2021,
+  "arxiv_id": "2107.03374"
+ },
+ {
+  "key": "wilcoxon1945",
+  "type": "article",
+  "title": "Individual comparisons by ranking methods",
+  "authors": [
+   "Frank Wilcoxon"
+  ],
+  "year": 1945,
+  "container": "Biometrics Bulletin",
+  "volume": "1",
+  "issue": "6",
+  "pages": "80-83",
+  "doi": "10.2307/3001968"
+ },
+ {
+  "key": "vargha2000",
+  "type": "article",
+  "title": "A critique and improvement of the CL common language effect size statistics of McGraw and Wong",
+  "authors": [
+   "András Vargha",
+   "Harold D. Delaney"
+  ],
+  "year": 2000,
+  "container": "Journal of Educational and Behavioral Statistics",
+  "volume": "25",
+  "issue": "2",
+  "pages": "101-132",
+  "doi": "10.3102/10769986025002101"
+ },
+ {
+  "key": "arcuri2011",
+  "type": "inproceedings",
+  "title": "A practical guide for using statistical tests to assess randomized algorithms in software engineering",
+  "authors": [
+   "Andrea Arcuri",
+   "Lionel Briand"
+  ],
+  "year": 2011,
+  "container": "Proceedings of the 33rd International Conference on Software Engineering (ICSE)",
+  "pages": "1-10",
+  "doi": "10.1145/1985793.1985795"
+ },
+ {
+  "key": "cosmicray",
+  "type": "software",
+  "title": "Cosmic Ray: Mutation testing for Python",
+  "authors": [
+   "Sixty North AS"
+  ],
+  "version": "8.9.0",
+  "url": "https://github.com/sixty-north/cosmic-ray",
+  "accessed": "2026-12-27"
  }
 ]

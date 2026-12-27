@@ -1,8 +1,9 @@
-"""Fill the course IEEE template with the front matter, Introduction, Related Work and
-References of Project #27. Sections III-VI keep only their headings.
+"""Fill the course IEEE template with the full report of Project #27: front matter, Sections I-VI,
+Appendix A and References.
 
 Usage:  python literature/build_report.py
-Input:  template.docx, literature/refs.json
+Input:  template.docx, literature/refs.json, literature/report_sections.py (Sections III-VI),
+        results/analysis/main/*.csv (tables of Section IV, from analysis/analyze.py)
 Output: IEEE_Term_Project_Report_27.docx
 """
 import copy
@@ -20,6 +21,9 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from docx.text.paragraph import Paragraph
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import report_sections  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template.docx"
@@ -47,9 +51,15 @@ ABSTRACT = (
     "stable over reruns, contains an assertion and fails on the mutant. Mutants that the model "
     "repeatedly judges equivalent go to a triage list, which is checked manually on a sample. The "
     "evaluation compares four prompt strategies (coverage-oriented, mutation-guided, "
-    "edge-case-guided, and edge-case-guided with triage) and the search-based tool Pynguin on "
-    "[BENCHMARKS], using mutation score, kill rates per mutation operator and edge-case category, "
-    "test validity and cost. [RESULTS: main findings to be added after the experiments.]"
+    "edge-case-guided, and edge-case-guided with triage) and the search-based tool Pynguin on 43 "
+    "Python subjects (40 HumanEval tasks and three PyPI modules) and 205 sampled surviving mutants, "
+    "using kill rates per mutation operator and edge-case category, test validity and cost. With "
+    "Claude Haiku 5.5, mutation-guided generation killed 75% of these targets, against 54% for a "
+    "coverage-oriented LLM suite and 20% for Pynguin, but the hypothesis step did not add kills over a "
+    "diff-only prompt (75.4% vs. 75.1%, p = 0.83). When the model named a distinguishing input, its "
+    "test killed the mutant in 96% of the cases; most remaining mutants were ones the model judged "
+    "equivalent, and at least 24% of its triage decisions were wrong. Pilot runs exposed specification "
+    "gaming, such as tests that read the source or patch built-ins, which the validation step now rejects."
 )
 KEYWORDS = ("Mutation Testing, Unit Test Generation, Large Language Models, Surviving Mutants, "
             "Edge-Case Testing, Boundary Value Analysis, Equivalent Mutants, Python.")
@@ -120,14 +130,17 @@ INTRO_12 = [
     ("bullet", "**RQ3 (Cost and validity):** What does the approach cost in LLM calls, tokens and "
                "time; how many generated tests are valid, non-flaky and carry meaningful assertions; "
                "and how accurate is the equivalence triage on a manually checked sample?"),
-    ("p", "The planned contributions are:"),
+    ("p", "The contributions are:"),
     ("bullet", "an edge-case-guided test generation loop for Python in which the input hypothesis and "
                "the test are separate, structured LLM outputs and both are checked by execution;"),
     ("bullet", "an equivalence triage step, with its precision estimated on a manually labelled "
                "sample;"),
     ("bullet", "a controlled comparison of four prompt strategies that share the same model, budget "
-               "and validation step, against Pynguin, with five repeated runs per LLM configuration "
+               "and validation step, against Pynguin, with two repeated runs per configuration "
                "and paired non-parametric statistics;"),
+    ("bullet", "evidence of specification gaming by the LLM (tests that read the source, patch built-ins "
+               "or call private helpers to \u201ckill\u201d equivalent mutants) and validation rules that "
+               "reject it;"),
     ("bullet", "a replication package with prompts, configurations, raw logs and analysis scripts."),
 ]
 
@@ -235,7 +248,7 @@ RELATED = [
           "unreliable when the code may already contain the bug to be exposed [@zhao2026]. This "
           "project stays in the first scenario. Finally, LLM output is non-deterministic and its "
           "quality depends on prompt and model settings [@yang2024; @leunig2026], so every LLM "
-          "configuration is run five times and compared with paired statistics."),
+          "configuration is run twice and compared with paired statistics."),
 ]
 
 TABLE1_CAPTION = "TABLE I. Mutation-guided LLM test generation: closest work and this project"
@@ -253,7 +266,8 @@ TABLE1 = [
      "adversarial agent", "Equivalent-mutant rate of its mutants reported (3.45%)"],
     ["LLM-Pyro [@chang2026pyro]", "Python; LLM-generated mutants", "No test generation (mutant "
      "generation and triage)", "LLM oracle: equivalent / non-equivalent / unknown"],
-    ["This project", "Python functions; Cosmic Ray; [BENCHMARKS]", "Surviving mutant diff, then an "
+    ["This project", "Python functions (40 HumanEval tasks, 3 PyPI modules); Cosmic Ray",
+     "Surviving mutant diff, then an "
      "explicit edge-case hypothesis (input, expected outputs) before the test",
      "Repeated \u201clikely equivalent\u201d verdicts go to a triage list; manual check on a sample"],
 ]
@@ -293,11 +307,25 @@ def cite_keys(text):
     return [k.strip().lstrip("@") for m in CITE_RE.finditer(text) for k in m.group(1).split(";")]
 
 
+TABLES = report_sections.tables()
+
+
+def all_blocks():
+    """All content blocks in document order (citations are numbered by first appearance)."""
+    yield from INTRO_11 + INTRO_12 + RELATED
+    for blocks in report_sections.SECTIONS.values():
+        yield from blocks
+
+
 def all_texts():
-    for kind, t in INTRO_11 + INTRO_12 + RELATED:
+    for kind, t in all_blocks():
         if kind == "table1":
             yield TABLE1_CAPTION
             for row in TABLE1:
+                yield from row
+        elif kind == "table":
+            yield TABLES[t]["caption"]
+            for row in TABLES[t]["rows"]:
                 yield from row
         elif t:
             yield t
@@ -415,6 +443,8 @@ def ieee_reference_strings(order):
          "presented at the *ICLR 2026 Workshop on Agentic AI in the Wild* (poster)"),
         ("*Adv. Comput.*", "*Advances in Computers*"),
         ("*Comput.*", "*Computer*"),
+        ("S. N. AS,", "Sixty North AS,"),
+        ("*J. Educational and Behavioral Statistics*", "*J. Educ. Behav. Stat.*"),
     ]
     fixed = []
     for l in lines:
@@ -447,25 +477,34 @@ def write_reference(p, line, size=9):
 
 # ---------------------------------------------------------------- table
 def build_table1(doc, anchor_el, caption_proto, num):
+    return build_table(doc, anchor_el, caption_proto, num, TABLE1_CAPTION, TABLE1, [3.2, 3.6, 4.9, 4.8],
+                       bold_last_row_label=True)
+
+
+def build_table(doc, anchor_el, caption_proto, num, caption, rows, widths_cm, bold_last_row_label=False):
+    """Caption above, then a grid table with a shaded header row (IEEE: table captions above)."""
     cap = new_par_after(anchor_el, caption_proto, doc)
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.space_before = Pt(6)
     cap.paragraph_format.keep_with_next = True
-    r = cap.add_run(render_cites(TABLE1_CAPTION, num)); r.font.size = Pt(9); r.bold = True
-    t = doc.add_table(rows=len(TABLE1), cols=4)
+    r = cap.add_run(render_cites(caption, num)); r.font.size = Pt(9); r.bold = True
+    t = doc.add_table(rows=len(rows), cols=len(rows[0]))
     t.style = doc.styles["Table Grid"]
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    widths = [Cm(3.2), Cm(3.6), Cm(4.9), Cm(4.8)]
-    for i, row in enumerate(TABLE1):
+    widths = [Cm(w) for w in widths_cm]
+    numeric = re.compile(r"^[<+\-\u2013]?\s?[\d.,]+%?$|^\u2013$|^\d+/\d+$")
+    for i, row in enumerate(rows):
         for j, val in enumerate(row):
             c = t.cell(i, j)
             c.width = widths[j]
             cp = c.paragraphs[0]
             cp.paragraph_format.space_after = Pt(0)
-            run = cp.add_run(render_cites(val, num))
-            run.font.size = Pt(8)
-            if i == 0 or (i == len(TABLE1) - 1 and j == 0):
-                run.bold = True
+            if i > 0 and j > 0 and numeric.match(str(val).strip()):
+                cp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            add_markup_runs(cp, render_cites(str(val), num), size=8)
+            if i == 0 or (bold_last_row_label and i == len(rows) - 1 and j == 0):
+                for run in cp.runs:
+                    run.bold = True
         if i == 0:
             trpr = t.rows[0]._tr.get_or_add_trPr()
             hdr = OxmlElement("w:tblHeader"); hdr.set(qn("w:val"), "true"); trpr.append(hdr)
@@ -576,6 +615,10 @@ def main():
             if kind == "table1":
                 cur = build_table1(doc, cur, body_proto_p, num)
                 continue
+            if kind == "table":
+                tb = TABLES[text]
+                cur = build_table(doc, cur, body_proto_p, num, tb["caption"], tb["rows"], tb["widths"])
+                continue
             proto = h3_proto_p if kind == "h3" else body_proto_p
             p = new_par_after(cur, proto, doc)
             if kind == "h3":
@@ -597,6 +640,9 @@ def main():
     for s in ["2.1. CodeLLM", "2.2. Deterministic Security"]:
         body.remove(find(s)._p)
     write_blocks(rw._p, RELATED)
+    # Sections III-VI and Appendix A.
+    for heading, blocks in report_sections.SECTIONS.items():
+        write_blocks(find(heading)._p, blocks)
 
     # 8. References with clickable links.
     cur = find("REFERENCES", "Heading 2")._p

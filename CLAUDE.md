@@ -26,7 +26,7 @@ Example: mutant `day < 1` → `day <= 1` survives because no test uses `day = 1`
 | Topic choice (#27) | ✅ done |
 | Literature review (32 verified references, 1978–2026; all DOI/arXiv/URL links checked on 2026-12-17) | ✅ done: `literature/refs.json`, `literature/verify_report.json` |
 | Report: Abstract, I. Introduction, II. Related Work (2.1–2.5 + Table I), References | ✅ generated from `template.docx` by `literature/build_report.py` → `IEEE_Term_Project_Report_27.docx` (jury form removed, references have clickable links). Edit text in the script and rebuild, not in Word. |
-| Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion | ⏳ placeholders in the template, to be written from our implementation and real results |
+| Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion, Appendix A | ✅ first draft (2026-12-27): text in `literature/report_sections.py`, tables II–IX read from `results/analysis/main/*.csv`; abstract `[BENCHMARKS]`/`[RESULTS]` filled; 5 references added (HumanEval, Wilcoxon, Vargha–Delaney, Arcuri–Briand, Cosmic Ray; 37 total, new ones verified). Still open: author name, student ID, e-mail, `[RESULT: manual labelling ...]` in 4.3, figures (pipeline, RQ1). |
 | Implementation | ✅ milestones 2–6 (mutation wrapper, LLM client, C0–C3, Pynguin, sandboxed validation) |
 | Benchmarks, pilots, main experiment | ✅ 43 subjects; pilots 1–3; main run (Haiku 5.5, 2 repeats) finished 2026-12-27, 227 credits: `results/experiment/main/` |
 | Analysis | ✅ `python analysis/analyze.py main` → `results/analysis/main/` (summary.md + CSVs for RQ1–RQ3, `triage_sample.csv` for manual labelling) |
