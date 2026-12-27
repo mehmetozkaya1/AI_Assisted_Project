@@ -27,7 +27,11 @@ Example: mutant `day < 1` → `day <= 1` survives because no test uses `day = 1`
 | Literature review (32 verified references, 1978–2026; all DOI/arXiv/URL links checked on 2026-12-17) | ✅ done: `literature/refs.json`, `literature/verify_report.json` |
 | Report: Abstract, I. Introduction, II. Related Work (2.1–2.5 + Table I), References | ✅ generated from `template.docx` by `literature/build_report.py` → `IEEE_Term_Project_Report_27.docx` (jury form removed, references have clickable links). Edit text in the script and rebuild, not in Word. |
 | Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion | ⏳ placeholders in the template, to be written from our implementation and real results |
-| Implementation | ✅ milestones 2–6 (mutation wrapper, LLM client, C0–C3, Pynguin, sandboxed validation); next: benchmark set (milestone 7) |
+| Implementation | ✅ milestones 2–6 (mutation wrapper, LLM client, C0–C3, Pynguin, sandboxed validation) |
+| Benchmarks, pilots, main experiment | ✅ 43 subjects; pilots 1–3; main run (Haiku 5.5, 2 repeats) finished 2026-12-27, 227 credits: `results/experiment/main/` |
+| Analysis | ✅ `python analysis/analyze.py main` → `results/analysis/main/` (summary.md + CSVs for RQ1–RQ3, `triage_sample.csv` for manual labelling) |
+
+**Main-run findings to report (from `results/analysis/main/summary.md`):** C0+C1 ≈ C0+C2 (75.1 % vs 75.4 % of 205 targets, Wilcoxon p = 0.83, Â12 = 0.505); both ≫ C0 (≈54 %) and B1 Pynguin (≈20 %). C3 kills fewer (≈71 %) because it stops on triaged mutants; ≥ 24 % of its 62 triaged mutants were killed by C1/C2, so they are not equivalent. Many C1 attempts end at `max_tokens` (4096) with no code (thinking uses the budget): 228 of 727 C1 answers vs 99 of 1005 for C2. The Haiku credit model fitted on 1786 billed calls is 0.012 / 0.060 credits per 1k input / output tokens (R² 0.998); the 0.16 / 0.80 figures above are for Sonnet.
 
 Placeholders still open in the report: author name, student ID, e-mail, `[BENCHMARKS]` (abstract and Table I) and `[RESULTS: ...]` (abstract). Language (Python) and tool (Cosmic Ray) are filled in. Section III–VI subsection titles are already renamed to fit our system (3.1–3.4, 4.1–4.3 per RQ, 5.1, 5.2, 6.1); their bodies are empty.
 
@@ -176,10 +180,10 @@ mutant2edge/
 4. [x] C1 (mutation prompt) end-to-end on 1 function → validation step working
 5. [x] C2 hypothesis + generation; C3 triage
 6. [x] C0 and Pynguin baseline
-7. [ ] Benchmark set assembled (subjects + original tests)
-8. [ ] Pilot run (small subset, 1 repeat) → fix issues, estimate cost
-9. [ ] Full experiment (all configs × subjects × 5 repeats)
-10. [ ] Analysis scripts → tables/figures for RQ1–RQ3
+7. [x] Benchmark set assembled (subjects + original tests)
+8. [x] Pilot run (small subset, 1 repeat) → fix issues, estimate cost
+9. [x] Full experiment (all configs × 43 subjects × 2 repeats, sample of ≤ 5 survivors per subject)
+10. [x] Analysis scripts → tables for RQ1–RQ3 (figures still to do for the report)
 11. [ ] Manual labelling of equivalence sample
 12. [ ] Write report Sections III–VI into the IEEE template; fill remaining placeholders
 13. [ ] Replication package (code, prompts, configs, logs) + README
