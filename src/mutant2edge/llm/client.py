@@ -13,13 +13,17 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
+
+_LOG_LOCK = threading.Lock()     # several clients (one per worker thread) may share one log file
+
 
 class LLMError(RuntimeError):
     """The gateway returned an error body or the call failed after all retries."""
@@ -108,6 +112,10 @@ class LLMClient:
                    effort=llm.get("effort"))
 
     # ------------------------------------------------------------------ public
+    def fork(self) -> "LLMClient":
+        """Same settings, own usage stats and SDK connection: for one worker thread."""
+        return replace(self, stats=UsageStats())
+
     def complete(self, prompt: str, *, system: str = "", prompt_version: str = "adhoc", repeat: int = 0) -> LLMResponse:
         key = cache_key(self.model, prompt_version, system, prompt, self.max_tokens, repeat, self.effort)
         hit = self._cache_get(key)
@@ -188,5 +196,6 @@ class LLMClient:
         entry = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                  "prompt_version": prompt_version, "repeat": repeat,
                  "system": system, "prompt": prompt, **asdict(resp)}
-        with self.log_path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        line = json.dumps(entry, ensure_ascii=False) + "\n"
+        with _LOG_LOCK, self.log_path.open("a", encoding="utf-8") as f:
+            f.write(line)

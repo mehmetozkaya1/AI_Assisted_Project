@@ -21,7 +21,9 @@ from __future__ import annotations
 import json
 import random
 import subprocess
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,15 +83,32 @@ class Experiment:
         self.reruns, self.timeout = val["reruns_for_flakiness"], val["test_timeout_seconds"]
         self.credit_limit = exp["credit_limit"]
         self.spent_before = sum(r.get("credits_spent", 0.0) for r in read_jsonl(self.out / "runs.jsonl"))
+        self._lock = threading.Lock()
+        self._local = threading.local()
+        self._clients = [self.client]
 
     # ------------------------------------------------------------------ helpers
+    @property
+    def cl(self):
+        """The LLM client of the current worker thread (each worker has its own usage stats)."""
+        c = getattr(self._local, "client", None)
+        if c is None:
+            c = self.client if threading.current_thread() is threading.main_thread() else self.client.fork()
+            self._local.client = c
+            if c is not self.client:
+                with self._lock:
+                    self._clients.append(c)
+        return c
+
     def _write(self, file: str, rec: dict) -> None:
         rec["time"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        with (self.out / file).open("a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        line = json.dumps(rec, ensure_ascii=False) + "\n"
+        with self._lock, (self.out / file).open("a", encoding="utf-8") as f:
+            f.write(line)
 
     def spent(self) -> float:
-        return self.spent_before + self.client.stats.credits
+        with self._lock:
+            return self.spent_before + sum(c.stats.credits for c in self._clients)
 
     def _check_budget(self) -> None:
         if self.spent() >= self.credit_limit:
@@ -103,7 +122,7 @@ class Experiment:
                "n_killed": len(killed_ids), "killed": killed, "triaged": sorted(triaged), "alive": alive,
                "score_raw": round(len(killed_ids) / len(targets), 4) if targets else None,
                "credits_spent": round(credits, 4), "seconds": round(time.perf_counter() - started, 1),
-               "model": getattr(self.client, "model", None), "effort": getattr(self.client, "effort", None)}
+               "model": getattr(self.cl, "model", None), "effort": getattr(self.cl, "effort", None)}
         rec.update(extra or {})
         self._write("runs.jsonl", rec)
         return rec
@@ -118,23 +137,40 @@ class Experiment:
             sample = draw_sample(self.mutants_dir, exp["sample_per_subject"], exp["sample_seed"], subjects)
             sample_file.write_text(json.dumps(sample, indent=1), encoding="utf-8")
             meta = {"name": self.name, "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "git_commit": git_commit(), "model": getattr(self.client, "model", None),
-                    "effort": getattr(self.client, "effort", None), "strategies": list(self.strategies),
+                    "git_commit": git_commit(), "model": getattr(self.cl, "model", None),
+                    "effort": getattr(self.cl, "effort", None), "strategies": list(self.strategies),
                     "config": self.cfg}
             (self.out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
         return {s: ids for s, ids in sample.items() if not subjects or s in subjects}
 
-    def run(self, repeats: list[int], subjects: list[str] | None = None) -> None:
+    def run(self, repeats: list[int], subjects: list[str] | None = None, workers: int = 1) -> None:
+        """Runs every (repeat, subject) unit; with workers > 1, several subjects at once in threads.
+        Units are independent (each test runs in its own temp copy of the subject), so the results do not
+        depend on the number of workers; only the order of lines in the JSONL files does."""
         sample = self.prepare(subjects)
         done = {(r["repeat"], r["subject"], r["strategy"]) for r in read_jsonl(self.out / "runs.jsonl")}
+        units = [(repeat, subject, ids) for repeat in repeats for subject, ids in sample.items()
+                 if ids and any((repeat, subject, s) not in done for s in self.strategies)]
         try:
-            for repeat in repeats:
-                for subject, ids in sample.items():
-                    if ids:
-                        self.run_subject(repeat, subject, ids, done)
+            if workers <= 1:
+                for unit in units:
+                    self.run_subject(*unit, done)
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    futures = [pool.submit(self._run_unit, *unit, done) for unit in units]
+                    for f in as_completed(futures):
+                        f.result()
         except BudgetExceeded as e:
             print(f"STOPPED: {e}")
         print(f"credits spent in this experiment: {self.spent():.2f} / {self.credit_limit}")
+
+    def _run_unit(self, repeat: int, name: str, ids: list[str], done: set) -> None:
+        try:
+            self.run_subject(repeat, name, ids, done)
+        except BudgetExceeded:
+            raise
+        except Exception as e:          # one broken subject must not stop the others; it is rerun on resume
+            print(f"r{repeat} {name:<12} ERROR {type(e).__name__}: {e}", flush=True)
 
     def run_subject(self, repeat: int, name: str, ids: list[str], done: set) -> None:
         by_id = {m.mutant_id: m for m in load_mutants(self.mutants_dir / f"{name}.jsonl")}
@@ -145,12 +181,12 @@ class Experiment:
                   None)
         if c0 is None:
             self._check_budget()
-            start, before = time.perf_counter(), self.client.stats.credits
-            c0 = run_c0(subject, targets, self.client, max_attempts=self.attempts, reruns=self.reruns,
+            start, before = time.perf_counter(), self.cl.stats.credits
+            c0 = run_c0(subject, targets, self.cl, max_attempts=self.attempts, reruns=self.reruns,
                         timeout_s=self.timeout, repeat=repeat)
             c0["subject"] = name
             self._write("c0.jsonl", c0)
-            self._summary(repeat, name, "C0", ids, c0["killed"], credits=self.client.stats.credits - before,
+            self._summary(repeat, name, "C0", ids, c0["killed"], credits=self.cl.stats.credits - before,
                           started=start, extra={"llm_calls": c0["llm_calls"], "n_tests": c0["n_tests"],
                                                 "n_kept": c0["n_kept"], "error": c0["error"]})
             print(f"r{repeat} {name:<12} C0  killed {c0['n_killed']}/{len(ids)}")
@@ -174,7 +210,7 @@ class Experiment:
 
     def run_strategy(self, repeat: int, name: str, strategy: str, subject: Subject, ids: list[str], c0: dict,
                      alive: list[Mutant], c0_tests: str) -> None:
-        start, before = time.perf_counter(), self.client.stats.credits
+        start, before = time.perf_counter(), self.cl.stats.credits
         killed = {m: "C0" for m in c0["killed"]}        # mutant id -> who killed it (C0 | round k | cross k)
         triaged, added, rounds_used = set(), [], 0
         for k in range(1, self.rounds + 1):
@@ -187,7 +223,7 @@ class Experiment:
                 if m.mutant_id in killed:
                     continue
                 self._check_budget()
-                rec = kill_mutant(m, subject_k, self.client, strategy=strategy, max_attempts=self.attempts,
+                rec = kill_mutant(m, subject_k, self.cl, strategy=strategy, max_attempts=self.attempts,
                                   reruns=self.reruns, timeout_s=self.timeout, repeat=repeat * 10 + k - 1,
                                   triage_votes=self.cfg["equivalence"]["triage_after_votes"])
                 rec.update(subject=name, repeat=repeat, round=k)
@@ -205,7 +241,7 @@ class Experiment:
                     triaged.add(m.mutant_id)
                 self._write("mutants.jsonl", rec)
             alive = [m for m in alive if m.mutant_id not in killed and m.mutant_id not in triaged]
-        rec = self._summary(repeat, name, strategy, ids, killed, triaged, credits=self.client.stats.credits - before,
+        rec = self._summary(repeat, name, strategy, ids, killed, triaged, credits=self.cl.stats.credits - before,
                             started=start, extra={"rounds_used": rounds_used, "n_added_tests": len(added)})
         print(f"r{repeat} {name:<12} {strategy}  killed {rec['n_killed']}/{len(ids)}"
               f"{f'  triaged {len(triaged)}' if triaged else ''}  ({rec['credits_spent']:.2f} cr)")

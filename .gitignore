@@ -9,3 +9,4 @@ literature/papers/
 literature/lit_*.json
 ~$*.docx
 *.egg-info/
+.claude/settings.local.json

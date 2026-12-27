@@ -24,6 +24,9 @@ class SmartLLM:
         self.stats = SimpleNamespace(credits=0.0)
         self.calls = 0
 
+    def fork(self):
+        return SmartLLM()
+
     def complete(self, prompt, *, prompt_version, repeat=0):
         self.calls += 1
         self.stats.credits += 1.0
@@ -80,6 +83,18 @@ def test_resume_skips_finished_units(setup):
     again = SmartLLM()
     make(cfg, mutants, out, again).run([0])
     assert again.calls == 0
+
+
+def test_parallel_workers_give_same_results(setup):
+    cfg, mutants, out = setup
+    exp = make(cfg, mutants, out, SmartLLM())
+    exp.run([0, 1], workers=2)
+    runs = read_jsonl(out / "t" / "runs.jsonl")
+    assert len(runs) == 8                                   # 2 repeats x 4 strategies, no lost lines
+    for r in runs:
+        assert r["n_killed"] == (1 if r["strategy"] == "C0" else 3)
+        assert r["credits_spent"] == {"C0": 1, "C1": 2, "C2": 4, "C3": 4}[r["strategy"]]
+    assert exp.spent() == 2 * (1 + 2 + 4 + 4)               # credits of all worker clients are counted
 
 
 def test_stops_at_credit_limit(setup):

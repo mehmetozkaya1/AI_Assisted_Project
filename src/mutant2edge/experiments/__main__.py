@@ -1,4 +1,4 @@
-"""python -m mutant2edge.experiments NAME [--subjects he_080 roman ...] [--repeats 0 1 2] [--strategies C0 C1 ...]
+"""python -m mutant2edge.experiments NAME [--subjects he_080 roman ...] [--repeats 0 1 2] [--strategies C0 C1 ...] [--workers 4]
 python -m mutant2edge.experiments NAME --estimate      # sample size and a cost estimate, no LLM calls
 
 Runs (or resumes) the experiment described in mutant2edge/experiments/runner.py."""
@@ -42,6 +42,7 @@ def main() -> None:
     ap.add_argument("--strategies", nargs="+", choices=ALL_STRATEGIES, default=list(ALL_STRATEGIES))
     ap.add_argument("--config", default="config/default.yaml")
     ap.add_argument("--estimate", action="store_true", help="print sample size and cost estimate only")
+    ap.add_argument("--workers", type=int, default=1, help="subjects run at the same time (threads); default 1")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -51,7 +52,7 @@ def main() -> None:
         return
     out = Path("results/experiment") / args.name
     client = LLMClient.from_config(cfg, log_path=out / "llm_calls.jsonl")
-    Experiment(args.name, cfg, client, strategies=tuple(args.strategies)).run(repeats, args.subjects)
+    Experiment(args.name, cfg, client, strategies=tuple(args.strategies)).run(repeats, args.subjects, workers=args.workers)
 
 
 if __name__ == "__main__":
