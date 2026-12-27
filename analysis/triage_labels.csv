@@ -1,0 +1,31 @@
+subject,mutant_id,label,reason,differential_inputs,differences_found
+he_000,m_0009,equivalent,"abs(a-b) < t is symmetric, so checking each unordered pair once (i < j) gives the same result",3006,0
+he_020,m_0009,equivalent,"pairs (i, j) with i < j are visited in the same order; the reversed pairs never update the minimum (strict <)",3006,0
+he_039,m_0032,equivalent,"min(sqrt(p)+1, p-1) and min(sqrt(p)+1, 2p) are equal for p >= 4; for p < 4 both ranges are empty",11,0
+he_059,m_0051,equivalent,the extra j = 1 is rejected by is_prime(1),403,0
+he_082,m_0013,equivalent,"l is a length (>= 0), so l == 0 or l <= 1 is the same as l == 0 or l == 1",503,0
+he_094,m_0045,equivalent,"n % i >= 0 for positive i, so <= 0 is the same as == 0",3004,0
+he_094,m_0062,equivalent,i grows by 1 from 0 and cannot skip len(lst),3004,0
+he_095,m_0032,equivalent,state is 'upper' or 'lower' in this branch and 'lower' >= 'upper' is False,4003,0
+he_096,m_0023,equivalent,i % j >= 0 for positive j,303,0
+he_099,m_0057,equivalent,value is non-empty once float(value) has succeeded,3020,0
+he_106,m_0034,equivalent,i % 2 >= 0,42,0
+he_106,m_0060,equivalent,the extra iteration adds 0,42,0
+he_107,m_0070,equivalent,"an odd i reaches the elif only if it is not a palindrome, so i % 1 == 0 never changes the result",1202,0
+he_111,m_0014,equivalent,"for strings, i > '' holds exactly when i != ''",3006,0
+he_123,m_0047,equivalent,"n is positive inside the loop, so n % 2 >= 0",505,0
+he_132,m_0022,equivalent,"i starts at 0, grows by 1 and stops at l, so i != l is the same as i < l",5002,0
+he_141,m_0019,equivalent,a length is >= 0,4000,0
+he_142,m_0019,equivalent,i % 3 >= 0 for i >= 0,3000,0
+he_142,m_0059,equivalent,the elif is reached only when i % 3 != 0 (always true there) and i | 3 is never 0,3000,0
+he_143,m_0012,equivalent,flg is only compared with 0,3003,0
+he_143,m_0032,equivalent,len(word) % i >= 0,3003,0
+he_143,m_0042,equivalent,flg is 0 or 1,3003,0
+he_143,m_0052,equivalent,"words of length 2 and 3 always have flg == 0, so both extra conditions are redundant",3003,0
+he_147,m_0024,equivalent,"i*i - i is even, so (i*i - i) | 1 equals i*i - i + 1",41,0
+he_147,m_0026,equivalent,"every A[i] drops by 1, so each triple sum drops by 3 and stays congruent mod 3 (floats exact for any feasible n)",41,0
+he_147,m_0027,equivalent,"every A[i] drops by 1, so each triple sum drops by 3 and stays congruent mod 3",41,0
+he_147,m_0031,equivalent,"every A[i] drops by 1, so each triple sum drops by 3 and stays congruent mod 3",41,0
+he_153,m_0019,equivalent,"the wrong initial my_val is corrected in the first loop iteration, which visits extensions[0] itself",4000,0
+pytimeparse,m_0144,equivalent,"a 'hours' key only comes from formats with 0 or 2 colons, but the condition requires exactly 1 colon",42,0
+toposort,m_0005,equivalent,len() is >= 0,4,0

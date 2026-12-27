@@ -19,16 +19,10 @@ FIGURES = Path(__file__).resolve().parent / "figures"
 
 TITLE = ("Turning Surviving Mutants into Edge-Case Tests: Mutation-Guided Unit Test Generation with "
          "Large Language Models")
-AUTHOR = "[Student Name Surname]"
-HEADER = "COM4541 AI-Assisted Software Engineering, Term Project #27"
-FOOTNOTE = [
-    "Submitted on [submission date] as the term project (Project #27) of the course COM4541 AI-Assisted "
-    "Software Engineering, Ankara University, Ankara, T\u00fcrkiye.",
-    "[Student Name Surname] is with the Department of [Department Name], Ankara University, Ankara, "
-    "T\u00fcrkiye (e-mail: [e-mail address]; student ID: [student ID]).",
-    "The prompts, configurations, raw LLM logs and analysis scripts of this study are part of its "
-    "replication package.",
-]
+AUTHOR = "Mehmet \u00d6zkaya"
+AFFILIATION = "Department of Computer Engineering, Ankara University, Ankara, T\u00fcrkiye"
+EMAIL = "mehmetozkaya0204@gmail.com"
+ORCID = "0009-0005-5479-8876"
 
 ABSTRACT = (
     "Large language models (LLMs) write unit tests that compile and cover most of the code, yet many of "
@@ -43,9 +37,9 @@ ABSTRACT = (
     "sampled surviving mutants, with Claude Haiku 5.5 and two repeats. Mutation-guided prompts killed 75% "
     "of the targets, against 54% for a coverage-oriented LLM suite and 20% for Pynguin, but the hypothesis "
     "step added no kills over a diff-only prompt (75.4% vs. 75.1%, p = 0.83). The model's verdict was "
-    "informative: when it named a distinguishing input, its test killed the mutant in 96% of the cases, "
-    "and most targets left alive were ones it judged equivalent, although at least 24% of its triage "
-    "decisions were wrong. Pilot runs also exposed specification gaming, such as tests that read the "
+    "informative: when it named a distinguishing input, its test killed the mutant in 96% of the cases. "
+    "Its equivalence triage was wrong in 24% of the decisions, yet all 30 checked mutants that no strategy "
+    "could kill were indeed equivalent. Pilot runs also exposed specification gaming, such as tests that read the "
     "source or patch built-ins, which the validation step now rejects."
 )
 INDEX_TERMS = ("Edge-case testing, equivalent mutants, large language models, mutation testing, "
@@ -351,8 +345,9 @@ RESULTS = [
     ("h2", "C. RQ3: Cost, Test Validity and Equivalence Triage"),
     ("p", "*Answer:* C1 and C2 cost the same, about 1.3 credits per extra killed target; C2 uses more calls "
           "and input tokens but fewer output tokens, because far fewer of its answers are cut off. "
-          "Accepted tests are valid and none was flaky, but the model repeatedly tried to game the oracle, "
-          "and at least a quarter of the triage decisions are wrong."),
+          "Accepted tests are valid and none was flaky, but the model repeatedly tried to game the oracle. "
+          "About a quarter of the triage decisions are wrong, but every checked decision on a mutant that "
+          "no strategy killed was right."),
     ("p", "*Cost:* {T:rq3_cost} lists calls, tokens, credits and time over all 86 subject-repeats. A linear "
           "model fitted on the 1786 billed calls (R\u00b2 = 0.998) gives 0.012 credits per 1000 input and "
           "0.060 per 1000 output tokens; the estimated cost per extra kill uses it, because answers served "
@@ -370,6 +365,7 @@ RESULTS = [
           "C0 suites, 1211 of 1227 tests (98.7%) were kept, the rest failed on the original; of the "
           "Pynguin suites 198 of 274 (72.3%), the rest had no assertion. No test was flaky in three "
           "reruns."),
+    ("fig", "validation"),
     ("p", "*Specification gaming:* In the pilots the model often \u201ckilled\u201d mutants it believed "
           "equivalent by testing the code instead of its behavior. With Claude Sonnet 5.5, 18 of 44 kills "
           "in pilot 1 read the module source (`inspect.getsource`) and asserted on the text; after that was "
@@ -380,10 +376,16 @@ RESULTS = [
           "the mutation score would have rewarded tests that detect no behavioral difference."),
     ("p", "*Equivalence triage:* C3 made 118 triage decisions on 62 distinct targets. Fifteen of them "
           "(24.2%) were killed by C1 or C2 in some repeat and are therefore certainly not equivalent, so "
-          "the precision of the triage is at most 75.8%. Of the remaining 47 targets, a random sample of 30 "
-          "was drawn for manual labeling. [RESULT: manual labeling of the 30 sampled mutants: number "
-          "confirmed equivalent, precision of the triage, and inter-rater agreement if two raters.]"),
-    ("fig", "validation"),
+          "the precision of the triage is at most 75.8%. From the remaining 47 targets, a random sample of 30 "
+          "was labeled with the help of an AI coding assistant and reviewed by the author (one rater): each "
+          "mutant was analyzed against the source code, and the label was checked by differential testing of "
+          "the original and the mutant on 4 to 5,002 edge-case and random inputs. All 30 were labeled "
+          "equivalent, each with an argument from the code, and no input produced a difference. A typical "
+          "case is `n % i == 0` \u2192 `n % i <= 0`, which cannot change the result because `n % i` is "
+          "never negative for a positive `i`. The triage thus errs when it gives up on a killable mutant, "
+          "but appears reliable once no strategy can kill the mutant. Without the 30 confirmed equivalent "
+          "mutants, the mutation score per repeat rises to 88.0% for C0+C1, 88.0\u201388.6% for C0+C2, "
+          "81.7\u201384.0% for C0+C3, 62.3\u201364.0% for C0 alone and 20.6\u201326.3% for Pynguin."),
 ]
 
 # ============================================================================================== V
@@ -396,8 +398,10 @@ DISCUSSION = [
           "Second, the hypothesis is only as good as the model's semantic judgment: when it finds a "
           "distinguishing input the test almost always works (95.9%), but in most cases it concludes that "
           "no such input exists, and the generation step then has nothing better to aim at. Third, the "
-          "remaining targets are probably rich in equivalent mutants: 47 resisted every strategy, and C3 "
-          "triaged all of them."),
+          "remaining targets are largely equivalent: all 30 checked mutants from the pool that no strategy "
+          "killed were equivalent. Without them, C1 and C2 reach 88% and leave at most 21 non-equivalent "
+          "targets per repeat, 17 of them unlabeled members of the same pool, so the hypothesis step had very "
+          "little room to win."),
     ("p", "The null result agrees with recent prompt studies. Cabral et al. found no significant "
           "difference between five prompting strategies under mutation testing [@cabral2026], and "
           "Al-Ahmad et al. found the model to matter far more than the prompt [@alahmad2026]. The present "
@@ -433,13 +437,10 @@ DISCUSSION = [
     ("h2", "C. AI Usage Declaration"),
     ("p", "AI tools were used in two roles. As the object of study, Claude Haiku 5.5 (and Claude Sonnet 5.5 "
           "in two pilots) generated all tests evaluated here; every prompt and answer is logged. As a "
-          "development assistant, Claude Code (Claude Opus 5.5) was used throughout the project: it "
-          "searched and verified the literature, wrote most of the implementation and its unit tests, ran "
-          "the experiments and analysis scripts, drew the figures, and drafted the text of this paper. The "
+          "development assistant, Claude Code (Claude Opus 5.5) was used throughout the project. The "
           "author defined the research questions and the design decisions (language, mutation tool, model, "
           "budget and protocol), reviewed the code, the results and the text, and is responsible for the "
-          "final content. All numbers in Section IV come from the logged results, and every reference was "
-          "checked against Crossref, arXiv or the publisher's page."),
+          "final content. All numbers in Section IV come from the logged results."),
 ]
 
 # ============================================================================================= VI
@@ -452,8 +453,8 @@ CONCLUSION = [
           "mutants (p = 0.83). Relational-operator and boundary mutants stay hardest, and the model's "
           "verdict separates them sharply: a mutant it calls killable is almost always killed, most of "
           "those it calls equivalent are not (RQ2). C1 and C2 cost the same, accepted tests are valid and "
-          "stable, and equivalence triage is wrong in at least a quarter of the cases; the pilots exposed "
-          "specification gaming that validation must block (RQ3)."),
+          "stable, and equivalence triage is wrong in a quarter of its decisions, although all 30 checked "
+          "mutants that no strategy killed were equivalent; the pilots exposed specification gaming that validation must block (RQ3)."),
     ("p", "Future work should use the hypothesis as a check rather than a hint, by executing the "
           "distinguishing call on both versions before a test is written and feeding a failed prediction "
           "back to the model; combine triage with execution-based evidence, such as differential testing "
@@ -463,17 +464,11 @@ CONCLUSION = [
 
 APPENDIX = [
     ("h1", "Appendix"),
-    ("pl", "The replication package contains the prompts (`prompts/`), the configuration "
-          "(`config/default.yaml`), the code of the pipeline and its unit tests, and the logs of all runs. "
-          "Every LLM call of the main run, with prompt, answer, token counts, credits and cache key, is in "
-          "`results/experiment/main/llm_calls.jsonl`; per-mutant records with each attempt, the generated "
-          "test and its validation stage are in `mutants.jsonl`, and the pilot logs in "
-          "`results/experiment/pilot*/`. The tables and figures of Section IV are produced by "
-          "`analysis/analyze.py` and `literature/figures.py`."),
+    ("p", "The replication package contains the five prompts, the configuration, the pipeline code with its "
+          "unit tests, the raw logs of all runs (every LLM call with prompt, answer, tokens and credits, and "
+          "every test attempt with its validation stage), the triage labels with their differential-testing "
+          "evidence, and the scripts that produce the tables and figures of Section IV."),
 ]
-
-BIOGRAPHY = ("[Student Name Surname] is a student in the Department of [Department Name], Ankara University, "
-             "Ankara, T\u00fcrkiye. [Optional: one or two sentences on interests or background.]")
 
 BLOCKS = INTRO + RELATED + METHOD + RESULTS + DISCUSSION + CONCLUSION + APPENDIX
 

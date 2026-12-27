@@ -376,37 +376,48 @@ def set_runs(p, keep: int, texts: dict[int, str]):
             p._p.remove(el)
 
 
-def edit_footnote(doc):
+def remove_footnote(doc, P):
+    """Drop the first-page footnote (its reference run in paragraph 5 and its text in footnotes.xml)."""
+    for r in P[5]._p.findall(qn("w:r")):
+        if r.find(qn("w:footnoteReference")) is not None:
+            P[5]._p.remove(r)
     part = next(p for p in doc.part.package.parts if str(p.partname) == "/word/footnotes.xml")
     root = part.element if hasattr(part, "element") else etree.fromstring(part.blob)
-    fn = next(f for f in root.findall(f"{{{W}}}footnote") if f.get(f"{{{W}}}id") == "1")
-    paras = fn.findall(f"{{{W}}}p")
-    for i, p in enumerate(paras):
-        if i >= len(pc.FOOTNOTE):
-            fn.remove(p)
-            continue
-        runs = [r for r in p.findall(f"{{{W}}}r") if r.find(f"{{{W}}}t") is not None]
-        first = runs[0].find(f"{{{W}}}t")
-        first.text = pc.FOOTNOTE[i]
-        first.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
-        for r in runs[1:]:
-            p.remove(r)
-        for el in list(p):
-            if el.tag in (f"{{{W}}}hyperlink", f"{{{W}}}proofErr"):
-                p.remove(el)
+    for f in root.findall(f"{{{W}}}footnote"):
+        if f.get(f"{{{W}}}id") == "1":
+            root.remove(f)
     if not hasattr(part, "element"):
         part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
 
-def edit_header(doc):
+def page_number_header(doc):
+    """Keep only the PAGE field paragraph of the header."""
     for s in doc.sections:
         if s.header.is_linked_to_previous:
             continue
         for p in s.header.paragraphs:
-            if "MANUSCRIPT ID" in p.text:
-                p.runs[0].text = pc.HEADER
-                for r in p.runs[1:]:
-                    r.text = ""
+            if "PAGE" not in p._p.xml:
+                p._p.getparent().remove(p._p)
+
+
+def author_block(doc, P):
+    """Author name (template line), then affiliation and e-mail / ORCID lines in the same centered style."""
+    set_runs(P[2], 1, {0: pc.AUTHOR})
+    cur = P[2]._p
+    for parts in ([(pc.AFFILIATION, None)],
+                  [(pc.EMAIL, "mailto:" + pc.EMAIL), ("   ORCID: ", None),
+                   (pc.ORCID, "https://orcid.org/" + pc.ORCID)]):
+        el = copy.deepcopy(P[2]._p)
+        strip_content(el)
+        cur.addnext(el)
+        cur = el
+        line = Paragraph(el, doc._body)
+        for text, url in parts:
+            if url:
+                br.add_hyperlink(line, url, text, size=9)
+            else:
+                r = line.add_run(text)
+                r.font.size = Pt(9)
 
 
 # ------------------------------------------------------------------------------------------ main
@@ -428,22 +439,23 @@ def main():
 
     # front matter
     set_runs(P[0], 1, {0: pc.TITLE})
-    set_runs(P[2], 1, {0: pc.AUTHOR})
     set_runs(P[6], 3, {2: pc.ABSTRACT})
     set_runs(P[8], 2, {1: "\u2014" + pc.INDEX_TERMS})
-    edit_footnote(doc)
-    edit_header(doc)
+    remove_footnote(doc, P)
+    page_number_header(doc)
+    body = doc.element.body
+    first_body, anchor = P[10]._p, P[9]._p
+    author_block(doc, P)  # inserts paragraphs, so P indexes are not used after this
 
     # remove the template body (guidance text, sample references, biographies)
-    body = doc.element.body
-    el = P[10]._p
+    el = first_body
     while el is not None:
         nxt = el.getnext()
         if el.tag != qn("w:sectPr"):
             body.remove(el)
         el = nxt
 
-    w = Writer(doc, protos, P[9]._p, num)
+    w = Writer(doc, protos, anchor, num)
     w.write(pc.BLOCKS)
 
     # references
@@ -457,15 +469,8 @@ def main():
         line = re.sub(r'"([^"]*)"', "\u201c\\1\u201d", line)  # IEEE uses curly quotes around titles
         br.write_reference(p, line, size=8)
 
-    # biography (no photo)
-    bio = w.par("body")
-    set_ppr(bio._p, ind_first=0, spacing={"before": 360})
-    name, rest = pc.BIOGRAPHY.split("]", 1)
-    rb = bio.add_run(name + "]"); rb.bold = True; rb.font.size = Pt(8)
-    rr = bio.add_run(rest); rr.font.size = Pt(8)
-
     cp = doc.core_properties
-    cp.title, cp.author, cp.last_modified_by, cp.subject = pc.TITLE, "", "", "COM4541 Term Project #27"
+    cp.title, cp.author, cp.last_modified_by, cp.subject = pc.TITLE, pc.AUTHOR, pc.AUTHOR, ""
     cp.keywords, cp.comments = pc.INDEX_TERMS.rstrip("."), ""
     doc.save(str(OUT))
     print(f"saved {OUT.name}: {len(order)} references, {len(TABS)} tables, {len(FIGS)} figures")

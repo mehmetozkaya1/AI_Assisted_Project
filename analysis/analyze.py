@@ -36,6 +36,7 @@ PAIRS = [("C2", "C1"), ("C3", "C1"), ("C3", "C2"), ("C1", "C0"), ("C2", "C0"), (
 GAMING = ("inspects_source", "patches_internals", "private_access")
 CREDIT_MODEL = {"in": 0.0, "out": 0.0, "r2": None, "n": 0}      # filled by fit_credit_model()
 TRIAGE_SAMPLE, TRIAGE_SEED = 30, 2026
+LABELS = ROOT / "analysis" / "triage_labels.csv"
 
 
 # ----------------------------------------------------------------------------- loading
@@ -407,17 +408,40 @@ def rq3(d: Data, out: Path) -> str:
     sample = rng.sample(unproven, min(TRIAGE_SAMPLE, len(unproven)))
     for r in sorted(sample, key=lambda r: (r["subject"], r["mutant_id"])):
         r["sampled"] = True
+    labels = {}                                                  # analysis/triage_labels.csv (tracked in git)
+    if LABELS.exists():
+        with LABELS.open(encoding="utf-8") as f:
+            labels = {(r["subject"], r["mutant_id"]): r for r in csv.DictReader(f)}
     for r in rows:
         r.setdefault("sampled", False)
-        r.update(label_rater1="", label_rater2="", note="")      # equivalent | killable, filled in by hand
+        lab = labels.get((r["subject"], r["mutant_id"]), {})
+        r.update(label_rater1=lab.get("label", ""), label_rater2="", note=lab.get("reason", ""))
     write_csv(out / "triage_all.csv", rows)
     write_csv(out / "triage_sample.csv", [r for r in rows if r["sampled"]])
     events = sum(len(v) for v in triaged.values())
     proven = sum(r["killed_by_C1_or_C2"] for r in rows)
+    labelled = [r for r in rows if r["label_rater1"]]
+    equivalent = {(r["subject"], r["mutant_id"]) for r in labelled if r["label_rater1"] == "equivalent"}
     tri = [{"triage_events": events, "unique_mutants": len(rows), "killed_by_C1_or_C2": proven,
             "wrong_triage_lower_bound_%": pct(proven, len(rows)), "to_label_manually": len(unproven),
-            "sampled_for_labelling": len(sample)}]
+            "sampled_for_labelling": len(sample), "labelled": len(labelled),
+            "labelled_equivalent": len(equivalent),
+            "labelled_killable": len(labelled) - len(equivalent)}]
     write_csv(out / "rq3_triage.csv", tri)
+    # mutation score without the confirmed equivalent mutants (pooled over subjects, per repeat)
+    adjusted = []
+    for st in STRATS:
+        row = {"strategy": "C0+" + st if st in LLM_STRATS else st}
+        for rep in d.repeats:
+            units = [(r, s) for (r, s) in d.complete if r == rep]
+            n = sum(d.run[(r, s, st)]["n_targets"] for (r, s) in units)
+            k = sum(d.run[(r, s, st)]["n_killed"] for (r, s) in units)
+            eq = sum((s, mid) in equivalent for (r, s) in units for mid in d.sample[s])
+            assert not any((s, mid) in equivalent for (r, s) in units for mid in d.run[(r, s, st)]["killed"])
+            row[f"score_excl_equivalent_r{rep}"] = round(k / (n - eq), 4) if n - eq else None
+            row[f"confirmed_equivalent_r{rep}"] = eq
+        adjusted.append(row)
+    write_csv(out / "rq3_score_excl_equivalent.csv", adjusted)
 
     cost_cols = ["strategy", "units", "llm_calls", "input_tokens", "output_tokens", "credits_real", "credits_est",
                  "extra_kills", "credits_est_per_extra_kill", "max_tokens_stops", "llm_answers", "seconds"]
@@ -429,8 +453,8 @@ def rq3(d: Data, out: Path) -> str:
             "reached by each attempt (gaming = inspects_source + patches_internals + private_access):\n\n"
             + "\n".join(md_table([v]) for v in validity) +
             "\nEquivalence triage (C3). A triaged mutant that C1 or C2 killed is certainly not equivalent, which "
-            "gives a lower bound for wrong triage; the rest is labelled by hand (triage_sample.csv):\n\n"
-            + md_table(tri))
+            "gives a lower bound for wrong triage; a sample of the rest is labelled (analysis/triage_labels.csv):\n\n"
+            + md_table(tri) + "\nScore without the confirmed equivalent mutants:\n\n" + md_table(adjusted))
 
 
 # ----------------------------------------------------------------------------- main

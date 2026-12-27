@@ -8,6 +8,7 @@ Output: IEEE_Term_Project_Report_27.docx
 """
 import copy
 import json
+import os
 import re
 import subprocess
 import sys
@@ -426,9 +427,10 @@ def make_bullet(p):
 def ieee_reference_strings(order):
     keys = REFS.parent / "_order.txt"
     keys.write_text("\n".join(order), encoding="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")  # child stdout must be UTF-8 on any console
     out = subprocess.run([sys.executable, str(FORMAT_REFS), str(REFS), "--style", "ieee",
                           "--abbrev-journals", "--order", str(keys)],
-                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+                         capture_output=True, text=True, encoding="utf-8", check=True, env=env).stdout
     keys.unlink()
     lines = [l for l in out.splitlines() if l.startswith("[")]
     fixes = [

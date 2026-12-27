@@ -27,7 +27,7 @@ Example: mutant `day < 1` → `day <= 1` survives because no test uses `day = 1`
 | Literature review (32 verified references, 1978–2026; all DOI/arXiv/URL links checked on 2026-12-17) | ✅ done: `literature/refs.json`, `literature/verify_report.json` |
 | Report: Abstract, I. Introduction, II. Related Work (2.1–2.5 + Table I), References | ✅ generated from `template.docx` by `literature/build_report.py` → `IEEE_Term_Project_Report_27.docx` (jury form removed, references have clickable links). Edit text in the script and rebuild, not in Word. |
 | Report: III. Architecture & Method, IV. Results, V. Discussion, VI. Conclusion, Appendix A | ✅ first draft (2026-12-27): text in `literature/report_sections.py`, tables II–IX read from `results/analysis/main/*.csv`; abstract `[BENCHMARKS]`/`[RESULTS]` filled; 5 references added (HumanEval, Wilcoxon, Vargha–Delaney, Arcuri–Briand, Cosmic Ray; 37 total, new ones verified). Superseded by the final paper below. |
-| **Final paper (IEEE Transactions template)** | ✅ 2026-12-27: `python literature/figures.py` (Figs. from `results/analysis/main`) then `python literature/build_final.py` → `IEEE_Term_Project_Report_27_final.docx` (9 pages, 8 tables, 5 figures, 39 verified references incl. Cabral 2026, Al-Ahmad 2026). Text in `literature/paper_content.py`; template `Final IEEE format_template.docx`. Run with system `python` (python-docx, matplotlib). Placeholders left for the user: name, department, e-mail, student ID, submission date, biography, `[RESULT: manual labeling ...]` in IV-C. |
+| **Final paper (IEEE Transactions template)** | ✅ 2026-12-27: `python literature/figures.py` (Figs. from `results/analysis/main`) then `python literature/build_final.py` → `IEEE_Term_Project_Report_27_final.docx` (9 pages, 8 tables, 5 figures, 39 verified references incl. Cabral 2026, Al-Ahmad 2026). Text in `literature/paper_content.py`; template `Final IEEE format_template.docx`. Run with system `python` (python-docx, matplotlib). Author block filled (Mehmet Özkaya, Dept. of Computer Engineering, Ankara University, e-mail, ORCID); no first-page footnote, header = page number only, no biography; 8 pages; PDF exported next to the docx. No placeholders left. |
 | Implementation | ✅ milestones 2–6 (mutation wrapper, LLM client, C0–C3, Pynguin, sandboxed validation) |
 | Benchmarks, pilots, main experiment | ✅ 43 subjects; pilots 1–3; main run (Haiku 5.5, 2 repeats) finished 2026-12-27, 227 credits: `results/experiment/main/` |
 | Analysis | ✅ `python analysis/analyze.py main` → `results/analysis/main/` (summary.md + CSVs for RQ1–RQ3, `triage_sample.csv` for manual labelling) |
@@ -185,7 +185,7 @@ mutant2edge/
 8. [x] Pilot run (small subset, 1 repeat) → fix issues, estimate cost
 9. [x] Full experiment (all configs × 43 subjects × 2 repeats, sample of ≤ 5 survivors per subject)
 10. [x] Analysis scripts → tables for RQ1–RQ3 (figures still to do for the report)
-11. [ ] Manual labelling of equivalence sample
+11. [x] Labelling of equivalence sample (30/30 equivalent; AI-assisted code analysis + differential testing, `analysis/triage_labels.csv`, `analysis/triage_differential.py`)
 12. [ ] Write report Sections III–VI into the IEEE template; fill remaining placeholders
 13. [ ] Replication package (code, prompts, configs, logs) + README
 
