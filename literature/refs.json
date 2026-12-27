@@ -621,5 +621,32 @@
   "version": "8.9.0",
   "url": "https://github.com/sixty-north/cosmic-ray",
   "accessed": "2026-12-27"
+ },
+ {
+  "key": "cabral2026",
+  "type": "inproceedings",
+  "title": "Does prompt engineering really impact LLM-generated unit tests? An empirical study based on mutation testing",
+  "authors": [
+   "Pedro Fernando M. Cabral",
+   "Christian Morais",
+   "Victor Hugo S. C. Pinto"
+  ],
+  "year": 2026,
+  "container": "Proceedings of the 40th Brazilian Symposium on Software Engineering (SBES)",
+  "pages": "58-69",
+  "doi": "10.5753/sbes.2026.25453"
+ },
+ {
+  "key": "alahmad2026",
+  "type": "preprint",
+  "title": "Evaluating the effectiveness of class-level LLM-generated test suites in Python",
+  "authors": [
+   "Bilal Al-Ahmad",
+   "M. Harshvardhan",
+   "Khaled El-Fakih",
+   "Anas AlSobeh"
+  ],
+  "year": 2026,
+  "arxiv_id": "2609.24341"
  }
 ]

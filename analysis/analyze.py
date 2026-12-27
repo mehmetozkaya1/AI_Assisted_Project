@@ -269,6 +269,29 @@ def rq2(d: Data, out: Path) -> str:
                          "first_verdict_equivalent_%": pct(k["said_equivalent"], k["n"])})
     write_csv(out / "rq2_categories.csv", cats)
 
+    # C2: outcome by the verdict of the first hypothesis (round 1); killed_direct = by the test from that hypothesis
+    ver = defaultdict(Counter)
+    for rec in d.recs:
+        if rec["strategy"] != "C2" or rec["round"] != 1 or (rec["repeat"], rec["subject"]) not in d.complete:
+            continue
+        v = (first_hypothesis(rec) or {}).get("verdict", "none")
+        ver[v]["n"] += 1
+        ver[v]["killed_direct"] += rec["status"] == "killed"
+        ver[v]["killed_final"] += outcome(d, rec["repeat"], rec["subject"], "C2", rec["mutant_id"]) == "killed"
+    verdicts = [{"verdict": v, "targets": c["n"], "killed_by_its_test": c["killed_direct"],
+                 "killed_finally": c["killed_final"], "killed_finally_%": pct(c["killed_final"], c["n"])}
+                for v, c in sorted(ver.items(), key=lambda kv: -kv[1]["n"])]
+    write_csv(out / "rq2_verdicts.csv", verdicts)
+
+    # C1 vs C2 on the same target instance
+    both = Counter()
+    for (rep, s) in d.complete:
+        for mid in d.sample[s]:
+            both[(outcome(d, rep, s, "C1", mid) == "killed", outcome(d, rep, s, "C2", mid) == "killed")] += 1
+    overlap = [{"killed_by_both": both[(True, True)], "only_C1": both[(True, False)],
+                "only_C2": both[(False, True)], "neither": both[(False, False)]}]
+    write_csv(out / "rq1_c1_c2_overlap.csv", overlap)
+
     # mutants no strategy killed in any repeat
     hard = []
     for s in d.subjects:
@@ -290,6 +313,8 @@ def rq2(d: Data, out: Path) -> str:
     return ("## RQ2: mutant types\n\nPer operator family (targets pooled over repeats; LLM strategies measured "
             "on the targets C0 left alive):\n\n" + md_table(ops) +
             "\nPer edge-case category of the first hypothesis (round 1):\n\n" + md_table(cats) +
+            "\nC2 outcome by the verdict of the first hypothesis:\n\n" + md_table(verdicts) +
+            "\nC1 vs C2 on the same target instances:\n\n" + md_table(overlap) +
             f"\n{len(hard)} targets were killed by no strategy in any repeat; by operator family: "
             + ", ".join(f"{f} {n}" for f, n in hard_fam.most_common()) + " (list: rq2_hard_mutants.csv)\n")
 
