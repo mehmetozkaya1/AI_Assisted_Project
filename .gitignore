@@ -1,6 +1,7 @@
 .env
 .venv/
 .venv-pynguin/
+venv/
 __pycache__/
 *.sqlite
 .cache/
@@ -10,3 +11,5 @@ literature/lit_*.json
 ~$*.docx
 *.egg-info/
 .claude/settings.local.json
+*.egg-info/
+.pytest_cache/
